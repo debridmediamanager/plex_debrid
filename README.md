@@ -232,6 +232,13 @@ If github is not your cup of tea;
 
 *The plex_debrid script can be run as a docker container (dockerized version) or by simply executing it with python 3 (standard version).*
 
+Premiumize cache checks use the documented form-encoded POST endpoint (up to 200
+hashes per check), and API authentication uses the `Authorization: Bearer` header
+rather than putting the key in request URLs. See the [Premiumize API documentation](https://www.premiumize.me/api).
+Run the offline transport regressions with `python3 -m unittest discover -s tests -p 'test_*.py'`
+after installing `requirements.txt`; the existing Real-Debrid check is
+`python3 tests/check_rd_name_filter.py`. Neither check contacts a provider.
+
 ><details>
 >  <summary><b><u>Standard Version:</u></b></summary>
 >  
