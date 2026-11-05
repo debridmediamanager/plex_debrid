@@ -501,6 +501,9 @@ If github is not your cup of tea;
 >  <summary><b><u>Debrid services:</u></b></summary>
 >  
 >  - You can add more than one debrid service and change the order in which they should be checked for cached releases by navigating to '/Settings/Debrid Services/Edit'.
+>  - AllDebrid uses the current v4.1 API. There is no read-only cache endpoint: checking a new release uploads its magnet. Ready hits remain in the account; uncached probes are deleted, but magnets already held before the check are never deleted. A failed ownership listing stops the check without uploading anything.
+>  - AllDebrid downloads re-check Ready status, fetch the nested file tree, unlock every file and save the locked links to the WebDAV `links` folder. An empty file tree, throttle or API error is not reported as a successful download. Explicit uncached downloads remain queued.
+>  - `AUTH_BLOCKED` needs email confirmation of the new IP; `NO_SERVER` means the IP is not allowed to add magnets; `MUST_BE_PREMIUM` needs a premium account.
 >
 ></details>
 >
@@ -548,3 +551,18 @@ If github is not your cup of tea;
 >  - The plex discover api only provides release dates, not precise release times. Its recommended to connect the script to trakt.tv, which enables plex_debrid to find more accurate release dates and even find out if movies can be downloaded before their actual release date.
 >
 ></details>
+
+## Regression checks
+
+Use Python 3.10 or newer in an isolated environment:
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements-dev.txt
+.venv/bin/python -m pytest -q
+.venv/bin/python tests/check_rd_name_filter.py
+```
+
+The AllDebrid tests use sanitized recorded failures and documented response shapes
+in `tests/fixtures/alldebrid.json`; they make no provider calls. The existing
+Real-Debrid corpus self-check is run separately by the last command.

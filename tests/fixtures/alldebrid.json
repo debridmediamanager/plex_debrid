@@ -1,0 +1,189 @@
+{
+  "ad_magnet_status_regressed": {
+    "http": 200,
+    "body": {
+      "status": "success",
+      "data": {
+        "magnets": {
+          "id": 900000001,
+          "filename": "music",
+          "size": 106861357901,
+          "hash": "0123456789abcdef0123456789abcdef01234567",
+          "status": "Downloading",
+          "statusCode": 1,
+          "uploadDate": 1793830282,
+          "completionDate": 0,
+          "type": "m",
+          "notified": false,
+          "version": 2,
+          "downloaded": 101149780813,
+          "uploaded": 106859454063,
+          "seeders": 1,
+          "downloadSpeed": 2109067,
+          "processingPerc": 0,
+          "uploadSpeed": 0
+        }
+      }
+    }
+  },
+  "ad_magnet_files_regressed": {
+    "http": 200,
+    "body": {
+      "status": "success",
+      "data": {
+        "magnets": [
+          {
+            "id": "900000001",
+            "files": []
+          }
+        ]
+      }
+    }
+  },
+  "ad_unlock_dead_token": {
+    "http": 200,
+    "body": {
+      "status": "error",
+      "error": {
+        "code": "LINK_HOST_NOT_SUPPORTED",
+        "message": "This host or link is not supported"
+      }
+    }
+  },
+  "provenance": {
+    "recorded": "raw-fun.json, 2026-11-05: status regression, empty files, dead-token error; magnet ids and infohash replaced with same-shape synthetic values.",
+    "derived": "Other shapes from AllDebrid API contract: https://docs.alldebrid.com/ (magnet/upload, v4.1 magnet/status, magnet/files, link/unlock, user/links/save). All ids, hashes and URLs below are synthetic, not provider credentials."
+  },
+  "ready_status": {
+    "status": "success",
+    "data": {
+      "magnets": {
+        "id": 900000001,
+        "hash": "0123456789abcdef0123456789abcdef01234567",
+        "filename": "Example",
+        "size": 300,
+        "status": "Ready",
+        "statusCode": 4
+      }
+    }
+  },
+  "upload": {
+    "status": "success",
+    "data": {
+      "magnets": [
+        {
+          "magnet": "0123456789abcdef0123456789abcdef01234567",
+          "name": "Example",
+          "id": 900000001,
+          "hash": "0123456789abcdef0123456789abcdef01234567",
+          "size": 300,
+          "ready": true
+        }
+      ]
+    }
+  },
+  "files": {
+    "status": "success",
+    "data": {
+      "magnets": [
+        {
+          "id": "900000001",
+          "files": [
+            {
+              "n": "Example",
+              "e": [
+                {
+                  "n": "Season 1",
+                  "e": [
+                    {
+                      "n": "Episode.01.mkv",
+                      "s": 100,
+                      "l": "https://alldebrid.com/f/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+                    }
+                  ]
+                },
+                {
+                  "n": "Episode.02.mkv",
+                  "s": 200,
+                  "l": "https://alldebrid.com/f/BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "unlock": {
+    "status": "success",
+    "data": {
+      "link": "https://delivery.example.invalid/video",
+      "filename": "Episode.01.mkv",
+      "filesize": 100,
+      "id": "synthetic-generation"
+    }
+  },
+  "saved": {
+    "status": "success",
+    "data": {
+      "message": "Links were successfully saved"
+    }
+  },
+  "deleted": {
+    "status": "success",
+    "data": {
+      "message": "Magnet was successfully deleted"
+    }
+  },
+  "errors": {
+    "AUTH_BLOCKED": {
+      "status": "error",
+      "error": {
+        "code": "AUTH_BLOCKED",
+        "message": "You are logging from a new location, device or app."
+      }
+    },
+    "NO_SERVER": {
+      "status": "error",
+      "error": {
+        "code": "NO_SERVER",
+        "message": "Servers are not allowed to use this feature"
+      }
+    },
+    "MUST_BE_PREMIUM": {
+      "status": "error",
+      "error": {
+        "code": "MUST_BE_PREMIUM",
+        "message": "You must be premium to process this link"
+      }
+    }
+  },
+  "upload_item_error": {
+    "status": "success",
+    "data": {
+      "magnets": [
+        {
+          "magnet": "0000000000000000000000000000000000000000",
+          "error": {
+            "code": "MAGNET_INVALID_URI",
+            "message": "Magnet is not valid"
+          }
+        }
+      ]
+    }
+  },
+  "files_item_error": {
+    "status": "success",
+    "data": {
+      "magnets": [
+        {
+          "id": "900000001",
+          "error": {
+            "code": "MAGNET_INVALID_ID",
+            "message": "This magnet ID does not exists or is invalid"
+          }
+        }
+      ]
+    }
+  }
+}
