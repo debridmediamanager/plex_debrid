@@ -1,0 +1,1603 @@
+{
+ "captured": "2026-12-21",
+ "account": "a test Plex account",
+ "responses": {
+  "metadata_watchlist": {
+   "method": "GET",
+   "url": "https://metadata.provider.plex.tv/library/sections/watchlist/all?X-Plex-Token=TOKEN",
+   "status": 404,
+   "body": {
+    "Error": {
+     "error": "Not Found",
+     "message": "Section 'watchlist' not found!",
+     "statusCode": 404
+    }
+   }
+  },
+  "discover_watchlist_empty": {
+   "method": "GET",
+   "url": "https://discover.provider.plex.tv/library/sections/watchlist/all?X-Plex-Token=TOKEN",
+   "status": 200,
+   "body": {
+    "MediaContainer": {
+     "librarySectionID": "watchlist",
+     "librarySectionTitle": "Watchlist",
+     "identifier": "tv.plex.provider.discover",
+     "offset": 0,
+     "totalSize": 0,
+     "size": 0
+    }
+   }
+  },
+  "discover_watchlist_size_200": {
+   "method": "GET",
+   "url": "https://discover.provider.plex.tv/library/sections/watchlist/all?X-Plex-Container-Size=200&X-Plex-Container-Start=0&X-Plex-Token=TOKEN",
+   "status": 400,
+   "body": {
+    "Error": {
+     "error": "Bad Request",
+     "message": "Invalid value provided for x-plex-container-size!",
+     "statusCode": 400
+    }
+   }
+  },
+  "discover_watchlist_size_100": {
+   "method": "GET",
+   "url": "https://discover.provider.plex.tv/library/sections/watchlist/all?X-Plex-Container-Size=100&X-Plex-Container-Start=0&X-Plex-Token=TOKEN",
+   "status": 200,
+   "body": {
+    "MediaContainer": {
+     "librarySectionID": "watchlist",
+     "librarySectionTitle": "Watchlist",
+     "identifier": "tv.plex.provider.discover",
+     "offset": 0,
+     "totalSize": 0,
+     "size": 0
+    }
+   }
+  },
+  "metadata_add": {
+   "method": "PUT",
+   "url": "https://metadata.provider.plex.tv/actions/addToWatchlist?ratingKey=5d7768278718ba001e311d5d&X-Plex-Token=TOKEN",
+   "status": 404,
+   "body": "<Error error=\"Not Found\" message=\"Not Found\" statusCode=\"404\"/>"
+  },
+  "metadata_remove": {
+   "method": "PUT",
+   "url": "https://metadata.provider.plex.tv/actions/removeFromWatchlist?ratingKey=5d7768278718ba001e311d5d&X-Plex-Token=TOKEN",
+   "status": 404,
+   "body": "<Error error=\"Not Found\" message=\"Not Found\" statusCode=\"404\"/>"
+  },
+  "discover_add": {
+   "method": "PUT",
+   "url": "https://discover.provider.plex.tv/actions/addToWatchlist?ratingKey=5d7768278718ba001e311d5d&X-Plex-Token=TOKEN",
+   "status": 200,
+   "body": "<?xml version=\"1.0\"?><MediaContainer size=\"0\"/>"
+  },
+  "discover_remove": {
+   "method": "PUT",
+   "url": "https://discover.provider.plex.tv/actions/removeFromWatchlist?ratingKey=5d7768278718ba001e311d5d&X-Plex-Token=TOKEN",
+   "status": 200,
+   "body": "<?xml version=\"1.0\"?><MediaContainer size=\"0\"/>"
+  },
+  "metadata_search": {
+   "method": "GET",
+   "url": "https://metadata.provider.plex.tv/library/search?query=nosferatu&limit=20&searchTypes=movies%2Ctv&includeMetadata=1&X-Plex-Token=TOKEN",
+   "status": 404,
+   "body": {
+    "Error": {
+     "error": "Not Found",
+     "message": "Missing library search",
+     "statusCode": 404
+    }
+   }
+  },
+  "discover_search_no_provider": {
+   "method": "GET",
+   "url": "https://discover.provider.plex.tv/library/search?query=nosferatu&limit=20&searchTypes=movies%2Ctv&includeMetadata=1&X-Plex-Token=TOKEN",
+   "status": 400,
+   "body": {
+    "Error": {
+     "error": "Bad Request",
+     "message": "Missing required param searchProviders!",
+     "statusCode": 400
+    }
+   }
+  },
+  "discover_search": {
+   "method": "GET",
+   "url": "https://discover.provider.plex.tv/library/search?query=nosferatu&limit=20&searchTypes=movies%2Ctv&searchProviders=discover&includeMetadata=1&X-Plex-Token=TOKEN",
+   "status": 200,
+   "body": {
+    "MediaContainer": {
+     "suggestedTerms": [
+      "Nosferatu the Vampyre"
+     ],
+     "identifier": "tv.plex.provider.discover",
+     "size": 1,
+     "SearchResults": [
+      {
+       "id": "external",
+       "title": "More Ways To Watch",
+       "size": 20,
+       "SearchResult": [
+        {
+         "Metadata": {
+          "addedAt": 1546992000,
+          "art": "https://metadata-static.plex.tv/e/plex/eb915062-d1ed-4f52-a2af-20fa96a531ab.jpg",
+          "childCount": 2,
+          "duration": 2580000,
+          "guid": "plex://show/5d9c0918e264b7001fc4eead",
+          "key": "/library/metadata/5d9c0918e264b7001fc4eead/children",
+          "leafCount": 20,
+          "originallyAvailableAt": "2019-01-09",
+          "ratingKey": "5d9c0918e264b7001fc4eead",
+          "slug": "nos4a2",
+          "thumb": "https://metadata-static.plex.tv/5/plex/5446353d-d318-4699-adbc-76650d777710.jpg",
+          "title": "NOS4A2",
+          "type": "show",
+          "year": 2019,
+          "Genre": [
+           {
+            "filter": "genre=5d9c046c7b5c2e001e64c612",
+            "id": "5d9c046c7b5c2e001e64c612",
+            "key": "/library/categories/horror",
+            "ratingKey": "genre_5d9c046c7b5c2e001e64c612",
+            "slug": "horror",
+            "tag": "Horror",
+            "type": "hub",
+            "context": "tag.genre"
+           },
+           {
+            "filter": "genre=5d9c046c2192ba001f2ff6c5",
+            "id": "5d9c046c2192ba001f2ff6c5",
+            "key": "/library/categories/thriller",
+            "ratingKey": "genre_5d9c046c2192ba001f2ff6c5",
+            "slug": "thriller",
+            "tag": "Thriller",
+            "type": "hub",
+            "context": "tag.genre"
+           },
+           {
+            "filter": "genre=5d9c046c705e7a001e6c8d9a",
+            "id": "5d9c046c705e7a001e6c8d9a",
+            "key": "/library/categories/drama",
+            "ratingKey": "genre_5d9c046c705e7a001e6c8d9a",
+            "slug": "drama",
+            "tag": "Drama",
+            "type": "hub",
+            "context": "tag.genre"
+           },
+           {
+            "filter": "genre=5d9c046c705e7a001e6c8daa",
+            "id": "5d9c046c705e7a001e6c8daa",
+            "key": "/library/categories/fantasy",
+            "ratingKey": "genre_5d9c046c705e7a001e6c8daa",
+            "slug": "fantasy",
+            "tag": "Fantasy",
+            "type": "hub",
+            "context": "tag.genre"
+           },
+           {
+            "filter": "genre=5d9c046c705e7a001e6c8d9e",
+            "id": "5d9c046c705e7a001e6c8d9e",
+            "key": "/library/categories/mystery",
+            "ratingKey": "genre_5d9c046c705e7a001e6c8d9e",
+            "slug": "mystery",
+            "tag": "Mystery",
+            "type": "hub",
+            "context": "tag.genre"
+           },
+           {
+            "filter": "genre=5d9c07e808fddd001f28de45",
+            "id": "5d9c07e808fddd001f28de45",
+            "key": "/library/categories/sci-fi-and-fantasy",
+            "ratingKey": "genre_5d9c07e808fddd001f28de45",
+            "slug": "sci-fi-and-fantasy",
+            "tag": "Sci-Fi & Fantasy",
+            "type": "hub",
+            "context": "tag.genre"
+           }
+          ],
+          "source": "provider://tv.plex.provider.discover"
+         },
+         "score": 0.87
+        },
+        {
+         "Metadata": {
+          "addedAt": 1735084800,
+          "art": "https://metadata-static.plex.tv/8/gracenote/8b53f6b5c262f5f5f14efc703d680506.jpg",
+          "duration": 7980000,
+          "guid": "plex://movie/5d776c8cad5437001f7c17f0",
+          "key": "/library/metadata/5d776c8cad5437001f7c17f0",
+          "originallyAvailableAt": "2024-12-25",
+          "ratingKey": "5d776c8cad5437001f7c17f0",
+          "slug": "nosferatu-2024",
+          "thumb": "https://metadata-static.plex.tv/1/gracenote/117a7cfd94674ce0cd4404ae497eb688.jpg",
+          "title": "Nosferatu",
+          "type": "movie",
+          "year": 2024,
+          "Genre": [
+           {
+            "filter": "genre=5d9c046c7b5c2e001e64c612",
+            "id": "5d9c046c7b5c2e001e64c612",
+            "key": "/library/categories/horror",
+            "ratingKey": "genre_5d9c046c7b5c2e001e64c612",
+            "slug": "horror",
+            "tag": "Horror",
+            "type": "hub",
+            "context": "tag.genre"
+           },
+           {
+            "filter": "genre=5d9c046c705e7a001e6c8daa",
+            "id": "5d9c046c705e7a001e6c8daa",
+            "key": "/library/categories/fantasy",
+            "ratingKey": "genre_5d9c046c705e7a001e6c8daa",
+            "slug": "fantasy",
+            "tag": "Fantasy",
+            "type": "hub",
+            "context": "tag.genre"
+           },
+           {
+            "filter": "genre=5d9c046c705e7a001e6c8d9e",
+            "id": "5d9c046c705e7a001e6c8d9e",
+            "key": "/library/categories/mystery",
+            "ratingKey": "genre_5d9c046c705e7a001e6c8d9e",
+            "slug": "mystery",
+            "tag": "Mystery",
+            "type": "hub",
+            "context": "tag.genre"
+           },
+           {
+            "filter": "genre=5d9c046c705e7a001e6c8d9a",
+            "id": "5d9c046c705e7a001e6c8d9a",
+            "key": "/library/categories/drama",
+            "ratingKey": "genre_5d9c046c705e7a001e6c8d9a",
+            "slug": "drama",
+            "tag": "Drama",
+            "type": "hub",
+            "context": "tag.genre"
+           }
+          ],
+          "source": "provider://tv.plex.provider.discover"
+         },
+         "score": 0.83
+        },
+        {
+         "Metadata": {
+          "addedAt": -1502928000,
+          "art": "https://metadata-static.plex.tv/a/gracenote/a3af752df2d61be8397dda359fe70c6a.jpg",
+          "duration": 5139834,
+          "guid": "plex://movie/5d7768278718ba001e311d5d",
+          "key": "/library/metadata/5d7768278718ba001e311d5d",
+          "originallyAvailableAt": "1922-05-18",
+          "playableKey": "provider://tv.plex.provider.vod/library/metadata/5d7768278718ba001e311d5d",
+          "ratingKey": "5d7768278718ba001e311d5d",
+          "slug": "nosferatu-1922",
+          "thumb": "https://metadata-static.plex.tv/6/gracenote/682429769e8e27a083067bce63c96e8c.jpg",
+          "title": "Nosferatu",
+          "type": "movie",
+          "year": 1922,
+          "Genre": [
+           {
+            "filter": "genre=5d9c046c705e7a001e6c8daa",
+            "id": "5d9c046c705e7a001e6c8daa",
+            "key": "/library/categories/fantasy",
+            "ratingKey": "genre_5d9c046c705e7a001e6c8daa",
+            "slug": "fantasy",
+            "tag": "Fantasy",
+            "type": "hub",
+            "context": "tag.genre"
+           },
+           {
+            "filter": "genre=5d9c046c7b5c2e001e64c612",
+            "id": "5d9c046c7b5c2e001e64c612",
+            "key": "/library/categories/horror",
+            "ratingKey": "genre_5d9c046c7b5c2e001e64c612",
+            "slug": "horror",
+            "tag": "Horror",
+            "type": "hub",
+            "context": "tag.genre"
+           }
+          ],
+          "source": "provider://tv.plex.provider.discover"
+         },
+         "score": 0.77
+        },
+        {
+         "Metadata": {
+          "addedAt": 285379200,
+          "art": "https://metadata-static.plex.tv/b/gracenote/b130fee2e8de4ac04a5f18c075070794.jpg",
+          "duration": 6420000,
+          "guid": "plex://movie/5d7768307228e5001f1ddf51",
+          "key": "/library/metadata/5d7768307228e5001f1ddf51",
+          "originallyAvailableAt": "1979-01-17",
+          "ratingKey": "5d7768307228e5001f1ddf51",
+          "slug": "nosferatu-the-vampyre-1979",
+          "thumb": "https://metadata-static.plex.tv/a/gracenote/ae5ac16ad447cdbc6ed4035781fbe76d.jpg",
+          "title": "Nosferatu the Vampyre",
+          "type": "movie",
+          "year": 1979,
+          "Genre": [
+           {
+            "filter": "genre=5d9c046c7b5c2e001e64c612",
+            "id": "5d9c046c7b5c2e001e64c612",
+            "key": "/library/categories/horror",
+            "ratingKey": "genre_5d9c046c7b5c2e001e64c612",
+            "slug": "horror",
+            "tag": "Horror",
+            "type": "hub",
+            "context": "tag.genre"
+           },
+           {
+            "filter": "genre=5d9c046c705e7a001e6c8d9a",
+            "id": "5d9c046c705e7a001e6c8d9a",
+            "key": "/library/categories/drama",
+            "ratingKey": "genre_5d9c046c705e7a001e6c8d9a",
+            "slug": "drama",
+            "tag": "Drama",
+            "type": "hub",
+            "context": "tag.genre"
+           }
+          ],
+          "source": "provider://tv.plex.provider.discover"
+         },
+         "score": 0.77
+        },
+        {
+         "Metadata": {
+          "addedAt": 1700179200,
+          "art": "https://metadata-static.plex.tv/5/gracenote/560a383a8dd27ce176ccdba29457afa3.jpg",
+          "duration": 5520000,
+          "guid": "plex://movie/5d776c387a53e9001e73d248",
+          "key": "/library/metadata/5d776c387a53e9001e73d248",
+          "originallyAvailableAt": "2023-11-17",
+          "ratingKey": "5d776c387a53e9001e73d248",
+          "slug": "nosferatu-2023",
+          "thumb": "https://metadata-static.plex.tv/9/gracenote/96ea4bc10f2350f00e6b0a4d563d1b53.jpg",
+          "title": "Nosferatu",
+          "type": "movie",
+          "year": 2023,
+          "Genre": [
+           {
+            "filter": "genre=5d9c046c7b5c2e001e64c612",
+            "id": "5d9c046c7b5c2e001e64c612",
+            "key": "/library/categories/horror",
+            "ratingKey": "genre_5d9c046c7b5c2e001e64c612",
+            "slug": "horror",
+            "tag": "Horror",
+            "type": "hub",
+            "context": "tag.genre"
+           }
+          ],
+          "source": "provider://tv.plex.provider.discover"
+         },
+         "score": 0.62
+        },
+        {
+         "Metadata": {
+          "addedAt": 1757894400,
+          "art": "https://image.tmdb.org/t/p/original/tYtZ7nDzW6yjApfsD9ZDHplStsL.jpg",
+          "duration": 5280000,
+          "guid": "plex://movie/68dcc6bea9e1ce0e6ff48aae",
+          "key": "/library/metadata/68dcc6bea9e1ce0e6ff48aae",
+          "originallyAvailableAt": "2025-09-15",
+          "ratingKey": "68dcc6bea9e1ce0e6ff48aae",
+          "slug": "nosferatu-2025-1",
+          "thumb": "https://image.tmdb.org/t/p/original/qd4Gq2gOKxtjcjx8pUJAXo3ybgX.jpg",
+          "title": "Nosferatu",
+          "type": "movie",
+          "year": 2025,
+          "Genre": [
+           {
+            "filter": "genre=5d9c046c7b5c2e001e64c612",
+            "id": "5d9c046c7b5c2e001e64c612",
+            "key": "/library/categories/horror",
+            "ratingKey": "genre_5d9c046c7b5c2e001e64c612",
+            "slug": "horror",
+            "tag": "Horror",
+            "type": "hub",
+            "context": "tag.genre"
+           },
+           {
+            "filter": "genre=5d9c046c705e7a001e6c8d9a",
+            "id": "5d9c046c705e7a001e6c8d9a",
+            "key": "/library/categories/drama",
+            "ratingKey": "genre_5d9c046c705e7a001e6c8d9a",
+            "slug": "drama",
+            "tag": "Drama",
+            "type": "hub",
+            "context": "tag.genre"
+           }
+          ],
+          "source": "provider://tv.plex.provider.discover"
+         },
+         "score": 0.62
+        },
+        {
+         "Metadata": {
+          "addedAt": 1633305600,
+          "art": "https://image.tmdb.org/t/p/original/9m0lzt1J0CPC5RVhtUK5JiWuEjo.jpg",
+          "childCount": 1,
+          "duration": 1440000,
+          "guid": "plex://show/605393aaf4f4b3002d75a582",
+          "key": "/library/metadata/605393aaf4f4b3002d75a582/children",
+          "leafCount": 12,
+          "originallyAvailableAt": "2021-10-04",
+          "ratingKey": "605393aaf4f4b3002d75a582",
+          "slug": "irina-the-vampire-cosmonaut",
+          "thumb": "https://image.tmdb.org/t/p/original/a5SstgQQ9XmIRrYR0HL95sPpGAQ.jpg",
+          "title": "Irina: The Vampire Cosmonaut",
+          "type": "show",
+          "year": 2021,
+          "Genre": [
+           {
+            "filter": "genre=5d9c046c705e7a001e6c8daa",
+            "id": "5d9c046c705e7a001e6c8daa",
+            "key": "/library/categories/fantasy",
+            "ratingKey": "genre_5d9c046c705e7a001e6c8daa",
+            "slug": "fantasy",
+            "tag": "Fantasy",
+            "type": "hub",
+            "context": "tag.genre"
+           },
+           {
+            "filter": "genre=5d9c046c2192ba001f2ff6c4",
+            "id": "5d9c046c2192ba001f2ff6c4",
+            "key": "/library/categories/sci-fi",
+            "ratingKey": "genre_5d9c046c2192ba001f2ff6c4",
+            "slug": "sci-fi",
+            "tag": "Science Fiction",
+            "type": "hub",
+            "originalTag": "Sci-Fi",
+            "context": "tag.genre"
+           },
+           {
+            "filter": "genre=5d9c046c3c3f87001f33fbfc",
+            "id": "5d9c046c3c3f87001f33fbfc",
+            "key": "/library/categories/animation",
+            "ratingKey": "genre_5d9c046c3c3f87001f33fbfc",
+            "slug": "animation",
+            "tag": "Animation",
+            "type": "hub",
+            "context": "tag.genre"
+           },
+           {
+            "filter": "genre=5d9c046c705e7a001e6c8d9a",
+            "id": "5d9c046c705e7a001e6c8d9a",
+            "key": "/library/categories/drama",
+            "ratingKey": "genre_5d9c046c705e7a001e6c8d9a",
+            "slug": "drama",
+            "tag": "Drama",
+            "type": "hub",
+            "context": "tag.genre"
+           },
+           {
+            "filter": "genre=5d9c07f0ba2e21001f18c7f8",
+            "id": "5d9c07f0ba2e21001f18c7f8",
+            "key": "/library/categories/anime",
+            "ratingKey": "genre_5d9c07f0ba2e21001f18c7f8",
+            "slug": "anime",
+            "tag": "Anime",
+            "type": "hub",
+            "context": "tag.genre"
+           },
+           {
+            "filter": "genre=5d9c07e808fddd001f28de45",
+            "id": "5d9c07e808fddd001f28de45",
+            "key": "/library/categories/sci-fi-and-fantasy",
+            "ratingKey": "genre_5d9c07e808fddd001f28de45",
+            "slug": "sci-fi-and-fantasy",
+            "tag": "Sci-Fi & Fantasy",
+            "type": "hub",
+            "context": "tag.genre"
+           }
+          ],
+          "source": "provider://tv.plex.provider.discover"
+         },
+         "score": 0.48
+        },
+        {
+         "Metadata": {
+          "addedAt": 1066003200,
+          "art": "https://image.tmdb.org/t/p/original/klEUgdAiwRaoglWGVgmav4gPjtc.jpg",
+          "duration": 540000,
+          "guid": "plex://movie/5f40854c5a76a80042e2a51c",
+          "key": "/library/metadata/5f40854c5a76a80042e2a51c",
+          "originallyAvailableAt": "2003-10-13",
+          "ratingKey": "5f40854c5a76a80042e2a51c",
+          "slug": "nosferatum-2003",
+          "subtype": "short",
+          "thumb": "https://image.tmdb.org/t/p/original/oY6qINzzloUgY2kVm06p7eDojDS.jpg",
+          "title": "Nosferatum",
+          "type": "movie",
+          "year": 2003,
+          "Genre": [
+           {
+            "filter": "genre=5d9c046c705e7a001e6c8d9a",
+            "id": "5d9c046c705e7a001e6c8d9a",
+            "key": "/library/categories/drama",
+            "ratingKey": "genre_5d9c046c705e7a001e6c8d9a",
+            "slug": "drama",
+            "tag": "Drama",
+            "type": "hub",
+            "context": "tag.genre"
+           },
+           {
+            "filter": "genre=5d9c0501ba6eb9001fb9475f",
+            "id": "5d9c0501ba6eb9001fb9475f",
+            "key": "/library/categories/short",
+            "ratingKey": "genre_5d9c0501ba6eb9001fb9475f",
+            "slug": "short",
+            "tag": "Short",
+            "type": "hub",
+            "context": "tag.genre"
+           },
+           {
+            "filter": "genre=5d9c046c705e7a001e6c8d99",
+            "id": "5d9c046c705e7a001e6c8d99",
+            "key": "/library/categories/comedy",
+            "ratingKey": "genre_5d9c046c705e7a001e6c8d99",
+            "slug": "comedy",
+            "tag": "Comedy",
+            "type": "hub",
+            "context": "tag.genre"
+           },
+           {
+            "filter": "genre=5d9c046c705e7a001e6c8d9e",
+            "id": "5d9c046c705e7a001e6c8d9e",
+            "key": "/library/categories/mystery",
+            "ratingKey": "genre_5d9c046c705e7a001e6c8d9e",
+            "slug": "mystery",
+            "tag": "Mystery",
+            "type": "hub",
+            "context": "tag.genre"
+           },
+           {
+            "filter": "genre=5d9c046c705e7a001e6c8daa",
+            "id": "5d9c046c705e7a001e6c8daa",
+            "key": "/library/categories/fantasy",
+            "ratingKey": "genre_5d9c046c705e7a001e6c8daa",
+            "slug": "fantasy",
+            "tag": "Fantasy",
+            "type": "hub",
+            "context": "tag.genre"
+           }
+          ],
+          "source": "provider://tv.plex.provider.discover"
+         },
+         "score": 0.42
+        },
+        {
+         "Metadata": {
+          "addedAt": 1537920000,
+          "art": "https://metadata-static.plex.tv/2/gracenote/2ba4eac099ca0fa5bf5331c41c124b66.jpg",
+          "duration": 6000000,
+          "guid": "plex://movie/5d77708347dd6e001f70a848",
+          "key": "/library/metadata/5d77708347dd6e001f70a848",
+          "originallyAvailableAt": "2018-09-26",
+          "ratingKey": "5d77708347dd6e001f70a848",
+          "slug": "mimesis-nosferatu-2018",
+          "thumb": "https://metadata-static.plex.tv/2/gracenote/2b8ceac2794ecaff18b13b61b1352622.jpg",
+          "title": "Mimesis Nosferatu",
+          "type": "movie",
+          "year": 2018,
+          "Genre": [
+           {
+            "filter": "genre=5d9c046c7b5c2e001e64c612",
+            "id": "5d9c046c7b5c2e001e64c612",
+            "key": "/library/categories/horror",
+            "ratingKey": "genre_5d9c046c7b5c2e001e64c612",
+            "slug": "horror",
+            "tag": "Horror",
+            "type": "hub",
+            "context": "tag.genre"
+           }
+          ],
+          "source": "provider://tv.plex.provider.discover"
+         },
+         "score": 0.4
+        },
+        {
+         "Metadata": {
+          "addedAt": 1591920000,
+          "art": "https://metadata-static.plex.tv/c/gracenote/c50f4ccdad1afb473f769b4bec3e9109.jpg",
+          "duration": 4740000,
+          "guid": "plex://movie/5d7770cdcfbb56001fb8b3c3",
+          "key": "/library/metadata/5d7770cdcfbb56001fb8b3c3",
+          "originallyAvailableAt": "2020-06-12",
+          "ratingKey": "5d7770cdcfbb56001fb8b3c3",
+          "slug": "nosferatu-re-animated-2020",
+          "thumb": "https://metadata-static.plex.tv/6/gracenote/6976fef4cc3dc860190b1bbae5c29029.jpg",
+          "title": "Nosferatu Re-Animated",
+          "type": "movie",
+          "year": 2020,
+          "Genre": [
+           {
+            "filter": "genre=5d9c046c3c3f87001f33fbfc",
+            "id": "5d9c046c3c3f87001f33fbfc",
+            "key": "/library/categories/animation",
+            "ratingKey": "genre_5d9c046c3c3f87001f33fbfc",
+            "slug": "animation",
+            "tag": "Animation",
+            "type": "hub",
+            "context": "tag.genre"
+           },
+           {
+            "filter": "genre=5d9c046c7b5c2e001e64c612",
+            "id": "5d9c046c7b5c2e001e64c612",
+            "key": "/library/categories/horror",
+            "ratingKey": "genre_5d9c046c7b5c2e001e64c612",
+            "slug": "horror",
+            "tag": "Horror",
+            "type": "hub",
+            "context": "tag.genre"
+           }
+          ],
+          "source": "provider://tv.plex.provider.discover"
+         },
+         "score": 0.4
+        },
+        {
+         "Metadata": {
+          "duration": 420000,
+          "guid": "plex://movie/5f40db9dce2564003fab41ce",
+          "key": "/library/metadata/5f40db9dce2564003fab41ce",
+          "ratingKey": "5f40db9dce2564003fab41ce",
+          "slug": "nosferatu-rising",
+          "subtype": "short",
+          "thumb": "https://m.media-amazon.com/images/M/MV5BNjgxMGM0NDUtOWEzMS00MDM3LWE4NTgtZWZkZmIzNzg5ZjlhXkEyXkFqcGc@._V1_.jpg",
+          "title": "Nosferatu Rising",
+          "type": "movie",
+          "Genre": [
+           {
+            "filter": "genre=5d9c0501ba6eb9001fb9475f",
+            "id": "5d9c0501ba6eb9001fb9475f",
+            "key": "/library/categories/short",
+            "ratingKey": "genre_5d9c0501ba6eb9001fb9475f",
+            "slug": "short",
+            "tag": "Short",
+            "type": "hub",
+            "context": "tag.genre"
+           },
+           {
+            "filter": "genre=5d9c046c7b5c2e001e64c612",
+            "id": "5d9c046c7b5c2e001e64c612",
+            "key": "/library/categories/horror",
+            "ratingKey": "genre_5d9c046c7b5c2e001e64c612",
+            "slug": "horror",
+            "tag": "Horror",
+            "type": "hub",
+            "context": "tag.genre"
+           }
+          ],
+          "source": "provider://tv.plex.provider.discover"
+         },
+         "score": 0.4
+        },
+        {
+         "Metadata": {
+          "addedAt": 1672444800,
+          "art": "https://image.tmdb.org/t/p/original/ie5B4wwt18b3uKFgdDHDV2I58fq.jpg",
+          "duration": 780000,
+          "guid": "plex://movie/61e9786e81769b90cfa3cc74",
+          "key": "/library/metadata/61e9786e81769b90cfa3cc74",
+          "originallyAvailableAt": "2022-12-31",
+          "ratingKey": "61e9786e81769b90cfa3cc74",
+          "slug": "speedball-nosferatu-2022",
+          "thumb": "https://image.tmdb.org/t/p/original/bHrWBKVEoo50yYLSQhfYYvNe2MW.jpg",
+          "title": "Speedball Nosferatu",
+          "type": "movie",
+          "year": 2022,
+          "Genre": [
+           {
+            "filter": "genre=5d9c046c7b5c2e001e64c612",
+            "id": "5d9c046c7b5c2e001e64c612",
+            "key": "/library/categories/horror",
+            "ratingKey": "genre_5d9c046c7b5c2e001e64c612",
+            "slug": "horror",
+            "tag": "Horror",
+            "type": "hub",
+            "context": "tag.genre"
+           },
+           {
+            "filter": "genre=5d9c046c705e7a001e6c8daa",
+            "id": "5d9c046c705e7a001e6c8daa",
+            "key": "/library/categories/fantasy",
+            "ratingKey": "genre_5d9c046c705e7a001e6c8daa",
+            "slug": "fantasy",
+            "tag": "Fantasy",
+            "type": "hub",
+            "context": "tag.genre"
+           },
+           {
+            "filter": "genre=5d9c046c2192ba001f2ff6c5",
+            "id": "5d9c046c2192ba001f2ff6c5",
+            "key": "/library/categories/thriller",
+            "ratingKey": "genre_5d9c046c2192ba001f2ff6c5",
+            "slug": "thriller",
+            "tag": "Thriller",
+            "type": "hub",
+            "context": "tag.genre"
+           },
+           {
+            "filter": "genre=5d9c046c705e7a001e6c8d9e",
+            "id": "5d9c046c705e7a001e6c8d9e",
+            "key": "/library/categories/mystery",
+            "ratingKey": "genre_5d9c046c705e7a001e6c8d9e",
+            "slug": "mystery",
+            "tag": "Mystery",
+            "type": "hub",
+            "context": "tag.genre"
+           }
+          ],
+          "source": "provider://tv.plex.provider.discover"
+         },
+         "score": 0.4
+        },
+        {
+         "Metadata": {
+          "addedAt": 1676937600,
+          "art": "https://metadata-static.plex.tv/f/gracenote/fae4121b5c13606c76ec810fb19b59c7.jpg",
+          "duration": 4740000,
+          "guid": "plex://movie/62665ab6afa6cfe387fe7bb6",
+          "key": "/library/metadata/62665ab6afa6cfe387fe7bb6",
+          "originallyAvailableAt": "2023-02-21",
+          "ratingKey": "62665ab6afa6cfe387fe7bb6",
+          "slug": "the-last-nosferatu-2023",
+          "thumb": "https://metadata-static.plex.tv/7/gracenote/7a05189369a9b4df1d37b18f15ea0688.jpg",
+          "title": "The Last Nosferatu",
+          "type": "movie",
+          "year": 2023,
+          "Genre": [
+           {
+            "filter": "genre=5d9c046c7b5c2e001e64c612",
+            "id": "5d9c046c7b5c2e001e64c612",
+            "key": "/library/categories/horror",
+            "ratingKey": "genre_5d9c046c7b5c2e001e64c612",
+            "slug": "horror",
+            "tag": "Horror",
+            "type": "hub",
+            "context": "tag.genre"
+           },
+           {
+            "filter": "genre=5d9c046c705e7a001e6c8d9b",
+            "id": "5d9c046c705e7a001e6c8d9b",
+            "key": "/library/categories/romance",
+            "ratingKey": "genre_5d9c046c705e7a001e6c8d9b",
+            "slug": "romance",
+            "tag": "Romance",
+            "type": "hub",
+            "context": "tag.genre"
+           }
+          ],
+          "source": "provider://tv.plex.provider.discover"
+         },
+         "score": 0.39
+        },
+        {
+         "Metadata": {
+          "addedAt": 1585785600,
+          "art": "https://metadata-static.plex.tv/9/gracenote/9958ce4af281faefb58b3085245c62b9.jpg",
+          "duration": 4200000,
+          "guid": "plex://movie/5d776f7d96b655001fe8563d",
+          "key": "/library/metadata/5d776f7d96b655001fe8563d",
+          "originallyAvailableAt": "2020-04-02",
+          "ratingKey": "5d776f7d96b655001fe8563d",
+          "slug": "nosferatu-com-2020",
+          "thumb": "https://metadata-static.plex.tv/b/gracenote/b8b4c910e0a59961ae559fa7fbe68f20.jpg",
+          "title": "Nosferatu.com",
+          "type": "movie",
+          "year": 2020,
+          "Genre": [
+           {
+            "filter": "genre=5d9c046c7b5c2e001e64c612",
+            "id": "5d9c046c7b5c2e001e64c612",
+            "key": "/library/categories/horror",
+            "ratingKey": "genre_5d9c046c7b5c2e001e64c612",
+            "slug": "horror",
+            "tag": "Horror",
+            "type": "hub",
+            "context": "tag.genre"
+           },
+           {
+            "filter": "genre=5d9c046c08fddd001f28ab90",
+            "id": "5d9c046c08fddd001f28ab90",
+            "key": "/library/categories/crime",
+            "ratingKey": "genre_5d9c046c08fddd001f28ab90",
+            "slug": "crime",
+            "tag": "Crime",
+            "type": "hub",
+            "context": "tag.genre"
+           },
+           {
+            "filter": "genre=5d9c046c705e7a001e6c8d9e",
+            "id": "5d9c046c705e7a001e6c8d9e",
+            "key": "/library/categories/mystery",
+            "ratingKey": "genre_5d9c046c705e7a001e6c8d9e",
+            "slug": "mystery",
+            "tag": "Mystery",
+            "type": "hub",
+            "context": "tag.genre"
+           }
+          ],
+          "source": "provider://tv.plex.provider.discover"
+         },
+         "score": 0.39
+        },
+        {
+         "Metadata": {
+          "addedAt": 1288224000,
+          "art": "https://image.tmdb.org/t/p/original/hGhIIvYnpc8xEXJ2WwT4r7hFCe.jpg",
+          "duration": 4500000,
+          "guid": "plex://movie/5d7768911999bc0020dc93c7",
+          "key": "/library/metadata/5d7768911999bc0020dc93c7",
+          "originallyAvailableAt": "2010-10-28",
+          "ratingKey": "5d7768911999bc0020dc93c7",
+          "slug": "nosferatu-uzhas-nochi-2010",
+          "thumb": "https://image.tmdb.org/t/p/original/Aum4lNCTffGbMQEW6h1lzFK46NI.jpg",
+          "title": "Nosferatu. The Horror of the Night",
+          "type": "movie",
+          "year": 2010,
+          "Genre": [
+           {
+            "filter": "genre=5d9c046c3c3f87001f33fbfc",
+            "id": "5d9c046c3c3f87001f33fbfc",
+            "key": "/library/categories/animation",
+            "ratingKey": "genre_5d9c046c3c3f87001f33fbfc",
+            "slug": "animation",
+            "tag": "Animation",
+            "type": "hub",
+            "context": "tag.genre"
+           },
+           {
+            "filter": "genre=5d9c046c7b5c2e001e64c612",
+            "id": "5d9c046c7b5c2e001e64c612",
+            "key": "/library/categories/horror",
+            "ratingKey": "genre_5d9c046c7b5c2e001e64c612",
+            "slug": "horror",
+            "tag": "Horror",
+            "type": "hub",
+            "context": "tag.genre"
+           },
+           {
+            "filter": "genre=5d9c046c2192ba001f2ff6c5",
+            "id": "5d9c046c2192ba001f2ff6c5",
+            "key": "/library/categories/thriller",
+            "ratingKey": "genre_5d9c046c2192ba001f2ff6c5",
+            "slug": "thriller",
+            "tag": "Thriller",
+            "type": "hub",
+            "context": "tag.genre"
+           },
+           {
+            "filter": "genre=5d9c046c705e7a001e6c8d99",
+            "id": "5d9c046c705e7a001e6c8d99",
+            "key": "/library/categories/comedy",
+            "ratingKey": "genre_5d9c046c705e7a001e6c8d99",
+            "slug": "comedy",
+            "tag": "Comedy",
+            "type": "hub",
+            "context": "tag.genre"
+           },
+           {
+            "filter": "genre=5d9c046c705e7a001e6c8d9e",
+            "id": "5d9c046c705e7a001e6c8d9e",
+            "key": "/library/categories/mystery",
+            "ratingKey": "genre_5d9c046c705e7a001e6c8d9e",
+            "slug": "mystery",
+            "tag": "Mystery",
+            "type": "hub",
+            "context": "tag.genre"
+           }
+          ],
+          "source": "provider://tv.plex.provider.discover"
+         },
+         "score": 0.38
+        },
+        {
+         "Metadata": {
+          "addedAt": 1690848000,
+          "art": "https://image.tmdb.org/t/p/original/1edXHQJc1utUAsQAQo0hHH1q6RT.jpg",
+          "duration": 5220000,
+          "guid": "plex://movie/64f393a32408ff6bedc2727c",
+          "key": "/library/metadata/64f393a32408ff6bedc2727c",
+          "originallyAvailableAt": "2023-08-01",
+          "ratingKey": "64f393a32408ff6bedc2727c",
+          "slug": "synthwave-horror-nosferatu-2023",
+          "thumb": "https://image.tmdb.org/t/p/original/oqCWfBoW9ggrdpvHUO1TzGH73t2.jpg",
+          "title": "Synthwave Horror: Nosferatu",
+          "type": "movie",
+          "year": 2023,
+          "Genre": [
+           {
+            "filter": "genre=5d9c046c7b5c2e001e64c612",
+            "id": "5d9c046c7b5c2e001e64c612",
+            "key": "/library/categories/horror",
+            "ratingKey": "genre_5d9c046c7b5c2e001e64c612",
+            "slug": "horror",
+            "tag": "Horror",
+            "type": "hub",
+            "context": "tag.genre"
+           }
+          ],
+          "source": "provider://tv.plex.provider.discover"
+         },
+         "score": 0.38
+        },
+        {
+         "Metadata": {
+          "addedAt": 1734307200,
+          "art": "https://metadata-static.plex.tv/1/gracenote/157970287db6d804fc43748cd19ef75b.jpg",
+          "duration": 4260000,
+          "guid": "plex://movie/66c962ab6a93991d6e7c5c5a",
+          "key": "/library/metadata/66c962ab6a93991d6e7c5c5a",
+          "originallyAvailableAt": "2024-12-16",
+          "ratingKey": "66c962ab6a93991d6e7c5c5a",
+          "slug": "nosferatu-the-real-story-2024",
+          "thumb": "https://metadata-static.plex.tv/e/gracenote/efcca2c23181a0506126707090eb9858.jpg",
+          "title": "Nosferatu: The Real Story",
+          "type": "movie",
+          "year": 2024,
+          "Genre": [
+           {
+            "filter": "genre=5d9c046c705e7a001e6c8da3",
+            "id": "5d9c046c705e7a001e6c8da3",
+            "key": "/library/categories/documentary",
+            "ratingKey": "genre_5d9c046c705e7a001e6c8da3",
+            "slug": "documentary",
+            "tag": "Documentary",
+            "type": "hub",
+            "context": "tag.genre"
+           }
+          ],
+          "source": "provider://tv.plex.provider.discover"
+         },
+         "score": 0.37
+        },
+        {
+         "Metadata": {
+          "addedAt": 1072915200,
+          "duration": 300000,
+          "guid": "plex://movie/5d776a8b594b2b001e6bf1fb",
+          "key": "/library/metadata/5d776a8b594b2b001e6bf1fb",
+          "originallyAvailableAt": "2004-01-01",
+          "ratingKey": "5d776a8b594b2b001e6bf1fb",
+          "slug": "nosferatu-the-friendly-vampire-2004",
+          "subtype": "short",
+          "thumb": "https://image.tmdb.org/t/p/original/nN5fs5pfFqyb287SqQM5W15xCqk.jpg",
+          "title": "Nosferatu: The Friendly Vampire",
+          "type": "movie",
+          "year": 2004,
+          "Genre": [
+           {
+            "filter": "genre=5d9c0501ba6eb9001fb9475f",
+            "id": "5d9c0501ba6eb9001fb9475f",
+            "key": "/library/categories/short",
+            "ratingKey": "genre_5d9c0501ba6eb9001fb9475f",
+            "slug": "short",
+            "tag": "Short",
+            "type": "hub",
+            "context": "tag.genre"
+           }
+          ],
+          "source": "provider://tv.plex.provider.discover"
+         },
+         "score": 0.37
+        },
+        {
+         "Metadata": {
+          "addedAt": 1609459200,
+          "duration": 6780000,
+          "guid": "plex://movie/640c0967701a4acea7389ad8",
+          "key": "/library/metadata/640c0967701a4acea7389ad8",
+          "originallyAvailableAt": "2021-01-01",
+          "ratingKey": "640c0967701a4acea7389ad8",
+          "slug": "nosferatu-one-dark-night-edition-2021",
+          "thumb": "https://m.media-amazon.com/images/M/MV5BN2ZlNGJlMzktZGFhZS00NjNmLWI5MjQtN2NhMWQ0NTVjMzJjXkEyXkFqcGc@._V1_.jpg",
+          "title": "Nosferatu: One Dark Night Edition",
+          "type": "movie",
+          "year": 2021,
+          "Genre": [
+           {
+            "filter": "genre=5d9c046c7b5c2e001e64c612",
+            "id": "5d9c046c7b5c2e001e64c612",
+            "key": "/library/categories/horror",
+            "ratingKey": "genre_5d9c046c7b5c2e001e64c612",
+            "slug": "horror",
+            "tag": "Horror",
+            "type": "hub",
+            "context": "tag.genre"
+           }
+          ],
+          "source": "provider://tv.plex.provider.discover"
+         },
+         "score": 0.36
+        },
+        {
+         "Metadata": {
+          "addedAt": 1646784000,
+          "art": "https://image.tmdb.org/t/p/original/drU4VciMgCr4WXU7Uj9sb7lHJ5E.jpg",
+          "duration": 4500000,
+          "guid": "plex://movie/622a91a0d5ed00b654df228d",
+          "key": "/library/metadata/622a91a0d5ed00b654df228d",
+          "originallyAvailableAt": "2022-03-09",
+          "ratingKey": "622a91a0d5ed00b654df228d",
+          "slug": "nosferatu-ein-film-wie-ein-vampir-2022",
+          "thumb": "https://image.tmdb.org/t/p/original/yN9Zx9XJm0DIX8FT7f6pEmYmMsh.jpg",
+          "title": "Nosferatu: A Film Like a Vampire",
+          "type": "movie",
+          "year": 2022,
+          "Genre": [
+           {
+            "filter": "genre=5d9c046c705e7a001e6c8da3",
+            "id": "5d9c046c705e7a001e6c8da3",
+            "key": "/library/categories/documentary",
+            "ratingKey": "genre_5d9c046c705e7a001e6c8da3",
+            "slug": "documentary",
+            "tag": "Documentary",
+            "type": "hub",
+            "context": "tag.genre"
+           }
+          ],
+          "source": "provider://tv.plex.provider.discover"
+         },
+         "score": 0.34
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "metadata_movie": {
+   "method": "GET",
+   "url": "https://metadata.provider.plex.tv/library/metadata/5d7768278718ba001e311d5d?includeUserState=1&X-Plex-Token=TOKEN",
+   "status": 200,
+   "body": {
+    "MediaContainer": {
+     "librarySectionID": "home",
+     "librarySectionTitle": "Metadata",
+     "offset": 0,
+     "totalSize": 1,
+     "identifier": "tv.plex.provider.metadata",
+     "size": 1,
+     "Metadata": [
+      {
+       "art": "https://metadata-static.plex.tv/a/gracenote/a3af752df2d61be8397dda359fe70c6a.jpg",
+       "banner": "https://assets.fanart.tv/fanart/nosferatu-57d3fd3647888.jpg",
+       "guid": "plex://movie/5d7768278718ba001e311d5d",
+       "isTopWatchlisted": true,
+       "key": "/library/metadata/5d7768278718ba001e311d5d",
+       "rating": 9.7,
+       "ratingKey": "5d7768278718ba001e311d5d",
+       "studio": "Prana-Film",
+       "summary": "Vampire Count Orlok expresses interest in a new residence and real estate agent Hutter's wife.",
+       "tagline": "A symphony of horror.",
+       "type": "movie",
+       "addedAt": -1502928000,
+       "audienceRating": 8.7,
+       "audienceRatingImage": "rottentomatoes://image.rating.upright",
+       "availabilityId": "6102d17f077e7151c2ffc531",
+       "contentRating": "Not Rated",
+       "duration": 5139834,
+       "imdbRatingCount": 125666,
+       "lastViewedAt": 1797883955,
+       "originalTitle": "Nosferatu, eine Symphonie des Grauens",
+       "originallyAvailableAt": "1922-05-18",
+       "playableKey": "provider://tv.plex.provider.vod/library/metadata/5d7768278718ba001e311d5d",
+       "publicPagesURL": "https://watch.plex.tv/movie/nosferatu-1922",
+       "ratingImage": "rottentomatoes://image.rating.ripe",
+       "revenue": 27964,
+       "slug": "nosferatu-1922",
+       "streamingMediaId": "62be179c5e5872e950bbe60c",
+       "thumb": "https://metadata-static.plex.tv/6/gracenote/682429769e8e27a083067bce63c96e8c.jpg",
+       "title": "Nosferatu",
+       "userRating": 7,
+       "viewCount": 0,
+       "viewOffset": 0,
+       "year": 1922,
+       "Media": [
+        {
+         "bitrate": 2940,
+         "container": "mp4",
+         "protocol": "hls",
+         "url": "https://vod-content.plexvideos.com/streams/62be179c5e5872e950bbe60c/4fbcd42c-66ee-41c5-b79b-73bdebcda32b/main.m3u8",
+         "height": 1072,
+         "width": 1440,
+         "optimizedForStreaming": true,
+         "videoCodec": "h264",
+         "videoResolution": "1080",
+         "Part": [
+          {
+           "container": "mp4",
+           "id": "62be179c5e5872e950bbe60c",
+           "key": "/library/parts/62be179c5e5872e950bbe60c-hls",
+           "Stream": [
+            {
+             "bitrate": 2748,
+             "codec": "h264",
+             "height": 1072,
+             "streamType": 1,
+             "width": 1440,
+             "id": "5d7768278718ba001e311d5d-637bf565e246d25c936b3a65",
+             "displayTitle": "HD",
+             "selected": true
+            },
+            {
+             "audioTrackId": "63793f920a2e184a25513a99",
+             "bitrate": 192,
+             "codec": "aac",
+             "language": "German",
+             "streamType": 2,
+             "variant": "main",
+             "id": "5d7768278718ba001e311d5d-637bf565e246d25c936b3a64",
+             "languageCode": "de",
+             "displayTitle": "German (Stereo)",
+             "selected": true
+            }
+           ]
+          }
+         ]
+        }
+       ],
+       "CommonSenseMedia": [
+        {
+         "key": "/library/metadata/5d7768278718ba001e311d5d/commonsensemedia",
+         "oneLiner": "Few scares but strong visuals in silent horror classic.",
+         "AgeRating": [
+          {
+           "age": 13,
+           "rating": 4,
+           "type": "official"
+          }
+         ]
+        }
+       ],
+       "Image": [
+        {
+         "alt": "Nosferatu",
+         "type": "background",
+         "url": "https://metadata-static.plex.tv/a/gracenote/a3af752df2d61be8397dda359fe70c6a.jpg"
+        },
+        {
+         "alt": "Nosferatu",
+         "type": "backgroundSquare",
+         "url": "https://metadata-static.plex.tv/1/gracenote/1afaba793ff49eef3269b52f11dbda6d.jpg"
+        },
+        {
+         "alt": "Nosferatu",
+         "type": "banner",
+         "url": "https://assets.fanart.tv/fanart/nosferatu-57d3fd3647888.jpg"
+        },
+        {
+         "alt": "Nosferatu",
+         "type": "clearLogo",
+         "url": "https://metadata-static.plex.tv/6/683a142553/6cd648b77db1991797507cee49ac1bb0.png"
+        },
+        {
+         "alt": "Nosferatu",
+         "type": "clearLogoWide",
+         "url": "https://metadata-static.plex.tv/6/683a142553/6cd648b77db1991797507cee49ac1bb0.png"
+        },
+        {
+         "alt": "Nosferatu",
+         "type": "coverArt",
+         "url": "https://metadata-static.plex.tv/e/gracenote/ee6cb7a93459addfae6598ab9f55a813.jpg"
+        },
+        {
+         "alt": "Nosferatu",
+         "type": "coverPoster",
+         "url": "https://metadata-static.plex.tv/6/gracenote/682429769e8e27a083067bce63c96e8c.jpg"
+        },
+        {
+         "alt": "Nosferatu",
+         "type": "coverSquare",
+         "url": "https://metadata-static.plex.tv/2/gracenote/2f8c1565f8bb7d75acc40dfdc768a890.jpg"
+        },
+        {
+         "alt": "Nosferatu",
+         "type": "snapshot",
+         "url": "https://metadata-static.plex.tv/5/gracenote/5a1ede714670e7136d5afd5018dd7399.jpg"
+        }
+       ],
+       "Genre": [
+        {
+         "filter": "genre=5d9c046c705e7a001e6c8daa",
+         "id": "5d9c046c705e7a001e6c8daa",
+         "key": "/library/sections/home/all?genre=5d9c046c705e7a001e6c8daa",
+         "ratingKey": "genre_5d9c046c705e7a001e6c8daa",
+         "slug": "fantasy",
+         "tag": "Fantasy",
+         "type": "directory",
+         "context": "tag.genre"
+        },
+        {
+         "filter": "genre=5d9c046c7b5c2e001e64c612",
+         "id": "5d9c046c7b5c2e001e64c612",
+         "key": "/library/sections/home/all?genre=5d9c046c7b5c2e001e64c612",
+         "ratingKey": "genre_5d9c046c7b5c2e001e64c612",
+         "slug": "horror",
+         "tag": "Horror",
+         "type": "directory",
+         "context": "tag.genre"
+        }
+       ],
+       "Guid": [
+        {
+         "id": "imdb://tt0013442"
+        },
+        {
+         "id": "tmdb://653"
+        },
+        {
+         "id": "tvdb://5097"
+        }
+       ],
+       "Rating": [
+        {
+         "image": "imdb://image.rating",
+         "type": "audience",
+         "value": 7.8
+        },
+        {
+         "image": "rottentomatoes://image.rating.ripe",
+         "type": "critic",
+         "value": 9.7
+        },
+        {
+         "image": "rottentomatoes://image.rating.upright",
+         "type": "audience",
+         "value": 8.7
+        },
+        {
+         "image": "themoviedb://image.rating",
+         "type": "audience",
+         "value": 7.635
+        }
+       ],
+       "Country": [
+        {
+         "tag": "Germany"
+        }
+       ],
+       "Role": [
+        {
+         "id": "5d7768278718ba001e311eb6",
+         "order": 1,
+         "slug": "max-schreck",
+         "tag": "Max Schreck",
+         "thumb": "https://metadata-static.plex.tv/people/5d7768278718ba001e311eb6.jpg",
+         "role": "Count Orlok",
+         "key": "/library/people/5d7768278718ba001e311eb6",
+         "type": "person"
+        },
+        {
+         "id": "5d7768278718ba001e311eb7",
+         "order": 2,
+         "slug": "gustav-von-wangenheim",
+         "tag": "Gustav von Wangenheim",
+         "thumb": "https://metadata-static.plex.tv/people/5d7768278718ba001e311eb7.jpg",
+         "role": "Hutter",
+         "key": "/library/people/5d7768278718ba001e311eb7",
+         "type": "person"
+        },
+        {
+         "id": "5d7768278718ba001e311eb8",
+         "order": 3,
+         "slug": "greta-schroder",
+         "tag": "Greta Schröder",
+         "thumb": "https://metadata-static.plex.tv/people/5d7768278718ba001e311eb8.jpg",
+         "role": "Ellen",
+         "key": "/library/people/5d7768278718ba001e311eb8",
+         "type": "person"
+        },
+        {
+         "id": "5d7768278718ba001e311eba",
+         "order": 4,
+         "slug": "georg-h-schnell",
+         "tag": "Georg H. Schnell",
+         "thumb": "https://image.tmdb.org/t/p/original/1uTps71tiRThDbvNqnyrCcH7IfM.jpg",
+         "role": "Harding",
+         "key": "/library/people/5d7768278718ba001e311eba",
+         "type": "person"
+        },
+        {
+         "id": "5d7768278718ba001e311ebb",
+         "order": 5,
+         "slug": "ruth-landshoff",
+         "tag": "Ruth Landshoff",
+         "thumb": "https://metadata-static.plex.tv/3/people/3627fc86122736b9107ebde8a30ac0ff.jpg",
+         "role": "Ruth",
+         "key": "/library/people/5d7768278718ba001e311ebb",
+         "type": "person"
+        },
+        {
+         "id": "5d7768278718ba001e311ebc",
+         "order": 6,
+         "slug": "gustav-botz",
+         "tag": "Gustav Botz",
+         "thumb": "https://image.tmdb.org/t/p/original/jxML1wkjdTqZo2rKPLFcItlVn8B.jpg",
+         "role": "Professor Sievers",
+         "key": "/library/people/5d7768278718ba001e311ebc",
+         "type": "person"
+        },
+        {
+         "id": "5d7768278718ba001e311eb9",
+         "order": 7,
+         "slug": "alexander-granach",
+         "tag": "Alexander Granach",
+         "thumb": "https://metadata-static.plex.tv/e/people/e1543a951eda4d8d1734366319f82799.jpg",
+         "role": "Knock",
+         "key": "/library/people/5d7768278718ba001e311eb9",
+         "type": "person"
+        },
+        {
+         "id": "5d7768278718ba001e311ebd",
+         "order": 8,
+         "slug": "john-gottowt",
+         "tag": "John Gottowt",
+         "thumb": "https://metadata-static.plex.tv/e/people/e515a4feb4a928f66e0e559e2e9ce6d8.jpg",
+         "role": "Professor Bulwer",
+         "key": "/library/people/5d7768278718ba001e311ebd",
+         "type": "person"
+        },
+        {
+         "id": "5d7768278718ba001e311ebe",
+         "order": 9,
+         "slug": "max-nemetz",
+         "tag": "Max Nemetz",
+         "role": "A Ship Captain",
+         "key": "/library/people/5d7768278718ba001e311ebe",
+         "type": "person"
+        },
+        {
+         "id": "5d7768278718ba001e311ebf",
+         "order": 10,
+         "slug": "wolfgang-heinz",
+         "tag": "Wolfgang Heinz",
+         "thumb": "https://metadata-static.plex.tv/people/5d7768278718ba001e311ebf.jpg",
+         "role": "Sailor 1",
+         "key": "/library/people/5d7768278718ba001e311ebf",
+         "type": "person"
+        },
+        {
+         "id": "5d7768278718ba001e311ec0",
+         "order": 11,
+         "slug": "albert-venohr",
+         "tag": "Albert Venohr",
+         "role": "Sailor 2",
+         "key": "/library/people/5d7768278718ba001e311ec0",
+         "type": "person"
+        },
+        {
+         "id": "5d7768278718ba001e311ec1",
+         "order": 12,
+         "slug": "eric-van-viele",
+         "tag": "Eric van Viele",
+         "role": "Sailor (uncredited)",
+         "key": "/library/people/5d7768278718ba001e311ec1",
+         "type": "person"
+        },
+        {
+         "id": "5d7768278718ba001e311ec2",
+         "order": 13,
+         "slug": "karl-etlinger",
+         "tag": "Karl Etlinger",
+         "thumb": "https://metadata-static.plex.tv/1/people/1b596a89b5b40f3e2204f81403090ad9.jpg",
+         "role": "Sailor / Inspector at Quay (uncredited)",
+         "key": "/library/people/5d7768278718ba001e311ec2",
+         "type": "person"
+        },
+        {
+         "id": "5d7768278718ba001e311ec4",
+         "order": 14,
+         "slug": "guido-herzfeld",
+         "tag": "Guido Herzfeld",
+         "role": "Host (uncredited)",
+         "key": "/library/people/5d7768278718ba001e311ec4",
+         "type": "person"
+        },
+        {
+         "id": "5d776827f59e580021897964",
+         "order": 15,
+         "slug": "hans-lanser-rudolf",
+         "tag": "Hans Lanser-Rudolf",
+         "role": "Magistrate (uncredited)",
+         "key": "/library/people/5d776827f59e580021897964",
+         "type": "person"
+        },
+        {
+         "id": "5d77682d85719b001f3a1ff3",
+         "order": 16,
+         "slug": "loni-nest",
+         "tag": "Loni Nest",
+         "thumb": "https://metadata-static.plex.tv/a/people/ada77e7ad4f5fc0b346651d663d0a60b.jpg",
+         "role": "Child at Window (uncredited)",
+         "key": "/library/people/5d77682d85719b001f3a1ff3",
+         "type": "person"
+        },
+        {
+         "id": "5e1655b7bc1372003ea8c922",
+         "order": 17,
+         "slug": "josef-sareny",
+         "tag": "Josef Sareny",
+         "role": "Head Coachman (uncredited)",
+         "key": "/library/people/5e1655b7bc1372003ea8c922",
+         "type": "person"
+        },
+        {
+         "id": "5d7768278718ba001e311ec5",
+         "order": 18,
+         "slug": "fanny-schreck",
+         "tag": "Fanny Schreck",
+         "role": "Hospital Nurse (uncredited)",
+         "key": "/library/people/5d7768278718ba001e311ec5",
+         "type": "person"
+        },
+        {
+         "id": "5d7768278718ba001e311ec3",
+         "order": 19,
+         "slug": "hardy-von-francois",
+         "tag": "Hardy von Francois",
+         "role": "Hospital Doctor (uncredited)",
+         "key": "/library/people/5d7768278718ba001e311ec3",
+         "type": "person"
+        },
+        {
+         "id": "5d7768278718ba001e311ec6",
+         "order": 20,
+         "slug": "heinrich-witte",
+         "tag": "Heinrich Witte",
+         "role": "Sailor / Warden in Madhouse (uncredited)",
+         "key": "/library/people/5d7768278718ba001e311ec6",
+         "type": "person"
+        }
+       ],
+       "Director": [
+        {
+         "id": "5d7768278718ba001e311eb3",
+         "slug": "f-w-murnau",
+         "tag": "F. W. Murnau",
+         "thumb": "https://metadata-static.plex.tv/f/people/ff4c080bad4b521420c7dcbac76e0bb5.jpg",
+         "role": "Director",
+         "key": "/library/people/5d7768278718ba001e311eb3",
+         "type": "person"
+        }
+       ],
+       "Producer": [
+        {
+         "id": "5d7768278718ba001e311eb5",
+         "slug": "enrico-dieckmann",
+         "tag": "Enrico Dieckmann",
+         "role": "Producer",
+         "key": "/library/people/5d7768278718ba001e311eb5",
+         "type": "person"
+        },
+        {
+         "id": "5d7768278718ba001e311eb4",
+         "slug": "albin-grau",
+         "tag": "Albin Grau",
+         "role": "Producer",
+         "key": "/library/people/5d7768278718ba001e311eb4",
+         "type": "person"
+        }
+       ],
+       "Writer": [
+        {
+         "id": "5d77702dad5437001f81bd7b",
+         "slug": "bram-stoker",
+         "tag": "Bram Stoker",
+         "thumb": "https://metadata-static.plex.tv/4/people/45e55a4314348b1d9842d7859fdc9957.jpg",
+         "role": "Novel",
+         "key": "/library/people/5d77702dad5437001f81bd7b",
+         "type": "person"
+        },
+        {
+         "id": "5d7768278718ba001e311ec7",
+         "slug": "henrik-galeen",
+         "tag": "Henrik Galeen",
+         "thumb": "https://metadata-static.plex.tv/8/people/83eddcd5d9ca7c30977ac527870e7547.jpg",
+         "role": "Screenplay",
+         "key": "/library/people/5d7768278718ba001e311ec7",
+         "type": "person"
+        }
+       ],
+       "MoodTag": [
+        {
+         "id": "65afbe25e93b86d951fb8104",
+         "score": 0.861,
+         "tag": "mysterious"
+        },
+        {
+         "id": "65afbe22e93b86d951faf684",
+         "score": 0.821,
+         "tag": "romantic"
+        },
+        {
+         "id": "65afbe36e93b86d951fe4948",
+         "score": 0.733,
+         "tag": "whimsical"
+        },
+        {
+         "id": "65afbe25e93b86d951fb8101",
+         "score": 0.708,
+         "tag": "suspenseful"
+        },
+        {
+         "id": "65afbe36e93b86d951fe489a",
+         "score": 0.69,
+         "tag": "adventurous"
+        },
+        {
+         "id": "65afbe25e93b86d951fb7f93",
+         "score": 0.565,
+         "tag": "dark"
+        },
+        {
+         "id": "65afbe25e93b86d951fb8181",
+         "score": 0.47,
+         "tag": "intense"
+        }
+       ],
+       "Similar": [
+        {
+         "guid": "plex://movie/5d7768377e9a3c0020c6d3e6",
+         "tag": "Horror of Dracula"
+        },
+        {
+         "guid": "plex://movie/5d776d1396b655001fe3ea08",
+         "tag": "Dracula"
+        },
+        {
+         "guid": "plex://movie/5d77683e7e9a3c0020c6ea3b",
+         "tag": "House on Haunted Hill"
+        },
+        {
+         "guid": "plex://movie/5d7768498718ba001e318212",
+         "tag": "Dracula's Daughter"
+        },
+        {
+         "guid": "plex://movie/5d77684d54c0f0001f305e67",
+         "tag": "The Black Cat"
+        },
+        {
+         "guid": "plex://movie/5d77685a5af944001f200523",
+         "tag": "Dracula Has Risen from the Grave"
+        },
+        {
+         "guid": "plex://movie/5d776d58ad5437001f7d37a5",
+         "tag": "Pyewacket"
+        },
+        {
+         "guid": "plex://movie/5d776d09ad5437001f7cb25a",
+         "tag": "Count Dracula"
+        },
+        {
+         "guid": "plex://movie/5d7768316f4521001ea9b4bb",
+         "tag": "Van Helsing"
+        },
+        {
+         "guid": "plex://movie/5f40c0949774a2003a17b839",
+         "tag": "The Cellar"
+        }
+       ],
+       "Studio": [
+        {
+         "tag": "Prana-Film"
+        }
+       ],
+       "Summary": [
+        {
+         "size": 100,
+         "tag": "Vampire Count Orlok expresses interest in a new residence and real estate agent Hutter's wife.",
+         "type": "default"
+        }
+       ]
+      }
+     ]
+    }
+   }
+  }
+ }
+}

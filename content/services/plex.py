@@ -68,11 +68,13 @@ class watchlist(classes.watchlist):
                 total = 1
                 while added < total:
                     total = 0
-                    url = 'https://discover.provider.plex.tv/library/sections/watchlist/all?X-Plex-Container-Size=200&X-Plex-Container-Start=' + str(added) + '&X-Plex-Token=' + user[1]
+                    url = 'https://discover.provider.plex.tv/library/sections/watchlist/all?X-Plex-Container-Size=100&X-Plex-Container-Start=' + str(added) + '&X-Plex-Token=' + user[1]
                     response = get(url)
                     if hasattr(response, 'MediaContainer'):
                         total = response.MediaContainer.totalSize
                         added += response.MediaContainer.size
+                        if response.MediaContainer.size == 0:
+                            break
                         if hasattr(response.MediaContainer, 'Metadata'):
                             for entry in response.MediaContainer.Metadata:
                                 entry.user = [user]
@@ -100,7 +102,7 @@ class watchlist(classes.watchlist):
         if hasattr(item, 'user'):
             if isinstance(item.user[0], list):
                 for user in item.user:
-                    url = 'https://metadata.provider.plex.tv/actions/removeFromWatchlist?ratingKey=' + item.ratingKey + '&X-Plex-Token=' + user[1]
+                    url = 'https://discover.provider.plex.tv/actions/removeFromWatchlist?ratingKey=' + item.ratingKey + '&X-Plex-Token=' + user[1]
                     try:
                         response = session.put(url, data={'ratingKey': item.ratingKey})
                         ui_print('[plex] item: "' + item.title + '" removed from ' + user[0] + '`s watchlist')
@@ -109,7 +111,7 @@ class watchlist(classes.watchlist):
                 if not self == []:
                     self.data.remove(item)
             else:
-                url = 'https://metadata.provider.plex.tv/actions/removeFromWatchlist?ratingKey=' + item.ratingKey + '&X-Plex-Token=' + item.user[1]
+                url = 'https://discover.provider.plex.tv/actions/removeFromWatchlist?ratingKey=' + item.ratingKey + '&X-Plex-Token=' + item.user[1]
                 try:
                     response = session.put(url, data={'ratingKey': item.ratingKey})
                     ui_print('[plex] item: "' + item.title + '" removed from ' + item.user[0] + '`s watchlist')
@@ -120,7 +122,7 @@ class watchlist(classes.watchlist):
 
     def add(self, item, user):
         ui_print('[plex] item: "' + item.title + '" added to ' + user[0] + '`s watchlist')
-        url = 'https://metadata.provider.plex.tv/actions/addToWatchlist?ratingKey=' + item.ratingKey + '&X-Plex-Token=' + \
+        url = 'https://discover.provider.plex.tv/actions/addToWatchlist?ratingKey=' + item.ratingKey + '&X-Plex-Token=' + \
                 user[1]
         response = session.put(url, data={'ratingKey': item.ratingKey})
         if item.type == 'show':
@@ -133,27 +135,40 @@ class watchlist(classes.watchlist):
         new_watchlist = []
         try:
             for user in users:
-                url = 'https://discover.provider.plex.tv/library/sections/watchlist/all?X-Plex-Token=' + user[1]
-                response = get(url)
-                if hasattr(response, 'MediaContainer'):
+                # discover serves 20 items by default and refuses pages above 100,
+                # so read every page: entries missing here are dropped below
+                entries = []
+                added = 0
+                total = 1
+                while added < total:
+                    total = 0
+                    url = 'https://discover.provider.plex.tv/library/sections/watchlist/all?X-Plex-Container-Size=100&X-Plex-Container-Start=' + str(added) + '&X-Plex-Token=' + user[1]
+                    response = get(url)
+                    if not hasattr(response, 'MediaContainer'):
+                        raise Exception('could not read the watchlist of ' + user[0])
+                    total = response.MediaContainer.totalSize
+                    added += response.MediaContainer.size
+                    if response.MediaContainer.size == 0:
+                        break
                     if hasattr(response.MediaContainer, 'Metadata'):
-                        for entry in response.MediaContainer.Metadata:
-                            entry.user = [user]
-                            if not entry in self.data:
-                                ui_print('[plex] item: "' + entry.title + '" found in ' + user[0] + '`s watchlist')
-                                update = True
-                                if entry.type == 'show':
-                                    self.data += [show(entry)]
-                                if entry.type == 'movie':
-                                    self.data += [movie(entry)]
-                            else:
-                                element = next(x for x in self.data if x == entry)
-                                if not user in element.user:
-                                    ui_print('[plex] item: "' + entry.title + '" found in ' + user[0] + '`s watchlist')
-                                    element.user += [user]
-                                    if library.lable.name in classes.refresh.active:
-                                        library.lable(element)
-                        new_watchlist += response.MediaContainer.Metadata
+                        entries += response.MediaContainer.Metadata
+                for entry in entries:
+                    entry.user = [user]
+                    if not entry in self.data:
+                        ui_print('[plex] item: "' + entry.title + '" found in ' + user[0] + '`s watchlist')
+                        update = True
+                        if entry.type == 'show':
+                            self.data += [show(entry)]
+                        if entry.type == 'movie':
+                            self.data += [movie(entry)]
+                    else:
+                        element = next(x for x in self.data if x == entry)
+                        if not user in element.user:
+                            ui_print('[plex] item: "' + entry.title + '" found in ' + user[0] + '`s watchlist')
+                            element.user += [user]
+                            if library.lable.name in classes.refresh.active:
+                                library.lable(element)
+                new_watchlist += entries
             for entry in self.data[:]:
                 if not entry in new_watchlist:
                     self.data.remove(entry)
@@ -885,10 +900,13 @@ class library(classes.library):
 
 def search(query, library=[]):
     query = query.replace(' ', '%20')
-    url = 'https://metadata.provider.plex.tv/library/search?query=' + query + '&limit=20&searchTypes=movies%2Ctv&includeMetadata=1&X-Plex-Token=' + users[0][1]
+    url = 'https://discover.provider.plex.tv/library/search?query=' + query + '&limit=20&searchTypes=movies%2Ctv&searchProviders=discover&includeMetadata=1&X-Plex-Token=' + users[0][1]
     response = get(url)
     try:
-        return response.MediaContainer.SearchResult
+        for results in response.MediaContainer.SearchResults:
+            if results.id == 'external':
+                return results.SearchResult
+        return []
     except:
         return []
 
