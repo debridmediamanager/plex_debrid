@@ -15,7 +15,7 @@ def unstrike(text):
 
 def info_hash(link):
     # the 40 hex digit info hash of a magnet, also when btih is its last parameter or base32
-    match = regex.search(r'btih:([^&]+)', link, regex.I)
+    match = regex.search(r'(?:^|[?&])xt=urn:btih:([^&]+)', requests.utils.unquote(link), regex.I)
     if not match:
         return ''
     value = match.group(1)
