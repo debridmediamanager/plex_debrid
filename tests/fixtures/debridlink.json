@@ -234,6 +234,43 @@
     ]
    },
    "note": "torrent fields other than id dropped"
+  },
+  "add_magnet_uncached": {
+   "method": "POST",
+   "path": "seedbox/add",
+   "form": {
+    "url": "magnet:?xt=urn:btih:2e819d2a23e1de79be0eeb22da4ccdd444754029&dn=pd+test&tr=udp%3A%2F%2Ftracker.opentrackr.org%3A1337%2Fannounce",
+    "async": "true"
+   },
+   "status": 200,
+   "body": {
+    "success": true,
+    "value": {
+     "id": "s00000000000000000000018",
+     "name": "pd test",
+     "created": 1797886393,
+     "error": 0,
+     "errorString": "",
+     "hashString": "2e819d2a23e1de79be0eeb22da4ccdd444754029",
+     "uploadRatio": 0,
+     "serverId": "",
+     "wait": false,
+     "downloaded": false,
+     "downloadPercent": 0,
+     "zip": {},
+     "peersConnected": 0,
+     "downloadSpeed": 0,
+     "uploadSpeed": 0,
+     "status": 1,
+     "act_progress": false,
+     "totalSize": 0,
+     "files": [],
+     "trackers": [],
+     "isZip": false,
+     "srvMaint": false
+    }
+   },
+   "note": "accepted uncached: dayCount and activeTransferCount went 0 -> 1, refunded when removed"
   }
  }
 }

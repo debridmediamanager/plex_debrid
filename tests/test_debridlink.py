@@ -64,7 +64,7 @@ class API:
                 self.library.append(HIT['id'])
             return Response(FIXTURE['add_hash_hit'])
         if data['url'].startswith('magnet:'):
-            return Response({'status': 200, 'body': {'success': True, 'value': {'id': 'new', 'downloadPercent': 0}}})
+            return Response(FIXTURE['add_magnet_uncached'])
         if len(data['url']) == 40:
             return Response(FIXTURE['add_hash_miss'])
         return Response(FIXTURE['add_bad_hash'])
@@ -142,6 +142,7 @@ def test_uncached_releases_still_reach_the_uncached_download(api):
     assert item.Releases[0].cached == []  # so content.classes falls through to stream=False
     assert debridlink.download(item, stream=False) is True
     assert fake.adds[-1] == item.Releases[0].download[0]
+    assert FIXTURE['add_magnet_uncached']['body']['value']['name'] == 'pd test'  # dn after the & arrived
 
 
 def test_cached_download_adds_the_bare_hash(api):
