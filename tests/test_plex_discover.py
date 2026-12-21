@@ -342,6 +342,74 @@ def owner_names(wl, n):
     return [u[0] for u in next(m for m in wl.data if int(m.ratingKey, 16) == n).user]
 
 
+def test_an_owner_who_removes_a_shared_title_stops_owning_it(household):
+    api, clock = household({'token-a': [1, 2], 'token-b': [2, 3]})
+    wl = plex.watchlist()
+    assert owner_names(wl, 2) == ['anna', 'ben']
+    api.lists['token-b'].remove('%024x' % 2)
+    wl.update()
+    assert owner_names(wl, 2) == ['anna']
+    # ben's list failing later must not keep a title only anna still had
+    api.unreadable.add('token-b')
+    api.lists['token-a'].remove('%024x' % 2)
+    wl.update()
+    assert keys(wl) == [1, 3]
+
+
+def test_a_shared_title_is_held_while_the_co_owners_list_is_unreadable(household):
+    api, clock = household({'token-a': [1, 2], 'token-b': [2, 3]})
+    wl = plex.watchlist()
+    api.unreadable.add('token-b')
+    api.lists['token-a'].remove('%024x' % 2)
+    wl.update()
+    assert keys(wl) == [1, 2, 3]  # ben may still have it
+    assert owner_names(wl, 2) == ['ben']
+    clock[0] += HOLD - 1
+    wl.update()
+    assert keys(wl) == [1, 2, 3]
+    clock[0] += 1
+    wl.update()
+    assert keys(wl) == [1, 3]  # not forever: ben's list stayed unreadable for the whole hold
+
+
+def test_a_held_title_stays_when_the_co_owners_list_comes_back_with_it(household):
+    api, clock = household({'token-a': [1, 2], 'token-b': [2, 3]})
+    wl = plex.watchlist()
+    api.unreadable.add('token-b')
+    api.lists['token-a'].remove('%024x' % 2)
+    wl.update()
+    api.unreadable.clear()
+    clock[0] += HOLD * 2
+    wl.update()
+    assert keys(wl) == [1, 2, 3] and owner_names(wl, 2) == ['ben']
+    # and a fresh hold starts from scratch next time
+    api.unreadable.add('token-b')
+    wl.update()
+    assert keys(wl) == [1, 2, 3]
+
+
+def test_a_held_title_goes_when_the_co_owners_list_comes_back_without_it(household):
+    api, clock = household({'token-a': [1, 2], 'token-b': [2, 3]})
+    wl = plex.watchlist()
+    api.unreadable.add('token-b')
+    api.lists['token-a'].remove('%024x' % 2)
+    wl.update()
+    api.unreadable.clear()
+    api.lists['token-b'].remove('%024x' % 2)
+    wl.update()
+    assert keys(wl) == [1, 3]
+
+
+def test_an_unreadable_list_alone_never_drops_its_titles(household):
+    api, clock = household({'token-a': [1], 'token-b': [2, 3]})
+    wl = plex.watchlist()
+    api.unreadable.add('token-b')
+    for _ in range(3):
+        clock[0] += HOLD
+        wl.update()
+    assert keys(wl) == [1, 2, 3]
+
+
 def test_a_title_whose_details_fail_is_skipped_and_retried(household, monkeypatch):
     api, clock = household({'token-a': [1, 2], 'token-b': [3]})
     broken = '%024x' % 2

@@ -128,6 +128,8 @@ def load(entry):
 
 class watchlist(classes.watchlist):
     autoremove = "movie"
+    # how long a title one owner removed is kept for a co-owner whose watchlist cannot be read
+    shared_hold = 1800
 
     def __init__(self) -> None:
         if len(users) > 0:
@@ -160,26 +162,15 @@ class watchlist(classes.watchlist):
             ui_print('done')
 
     def remove(self, item):
-        if hasattr(item, 'user'):
-            if isinstance(item.user[0], list):
-                for user in item.user:
-                    url = 'https://discover.provider.plex.tv/actions/removeFromWatchlist?ratingKey=' + item.ratingKey + '&X-Plex-Token=' + user[1]
-                    try:
-                        response = session.put(url, data={'ratingKey': item.ratingKey})
-                        ui_print('[plex] item: "' + item.title + '" removed from ' + user[0] + '`s watchlist')
-                    except:
-                        ui_print('[plex] error: item "' + item.title + '" couldnt be removed from ' + user[0] + '`s watchlist')
-                if not self == []:
-                    self.data.remove(item)
-            else:
-                url = 'https://discover.provider.plex.tv/actions/removeFromWatchlist?ratingKey=' + item.ratingKey + '&X-Plex-Token=' + item.user[1]
-                try:
-                    response = session.put(url, data={'ratingKey': item.ratingKey})
-                    ui_print('[plex] item: "' + item.title + '" removed from ' + item.user[0] + '`s watchlist')
-                except:
-                    ui_print('[plex] error: item "' + item.title + '" couldnt be removed from ' + user[0] + '`s watchlist')
-                if not self == []:
-                    self.data.remove(item)
+        for user in owners(item):
+            url = 'https://discover.provider.plex.tv/actions/removeFromWatchlist?ratingKey=' + item.ratingKey + '&X-Plex-Token=' + user[1]
+            try:
+                response = session.put(url, data={'ratingKey': item.ratingKey})
+                ui_print('[plex] item: "' + item.title + '" removed from ' + user[0] + '`s watchlist')
+            except:
+                ui_print('[plex] error: item "' + item.title + '" couldnt be removed from ' + user[0] + '`s watchlist')
+        if hasattr(item, 'user') and not self == []:
+            self.data.remove(item)
 
     def add(self, item, user):
         ui_print('[plex] item: "' + item.title + '" added to ' + user[0] + '`s watchlist')
@@ -197,12 +188,14 @@ class watchlist(classes.watchlist):
 
     def update(self):
         update = False
-        new_watchlist = []
         try:
+            read = []
             unread = []
             for user in users:
                 entries, complete = read_watchlist(user)
-                if not complete:
+                if complete:
+                    read += [(user, entries)]
+                else:
                     unread += [user]
                     ui_print("[plex error]: could not read the whole watchlist of " + user[0], debug=ui_settings.debug)
                 for entry in entries:
@@ -216,17 +209,33 @@ class watchlist(classes.watchlist):
                         self.data += [added]
                     else:
                         element = next(x for x in self.data if x == entry)
-                        if not user in element.user:
+                        if not user in owners(element):
                             ui_print('[plex] item: "' + entry.title + '" found in ' + user[0] + '`s watchlist')
-                            element.user += [user]
+                            element.user = owners(element) + [user]
                             if library.lable.name in classes.refresh.active:
                                 library.lable(element)
-                new_watchlist += entries
-            # an unread watchlist is not an empty one: keep what is on a list that was not read
-            for entry in self.data[:]:
-                owners = entry.user if isinstance(entry.user[0], list) else [entry.user]
-                if not any(user in unread for user in owners) and not entry in new_watchlist:
-                    self.data.remove(entry)
+            # A title belongs to whoever has it on their list. A list that was read completely
+            # says who still has it; an unread list is not an empty one, so its owner keeps the
+            # titles it had. A title a readable owner removed is only held for an unreadable
+            # co-owner for shared_hold seconds, so a list that stays unreadable cannot keep it forever.
+            now = time.time()
+            for element in self.data[:]:
+                previous = owners(element)
+                kept = [user for user in users if (user in unread and user in previous) or any(user == u and element in entries for u, entries in read)]
+                dropped = [user for user in previous if not user in kept and not user in unread]
+                if len(kept) == 0:
+                    self.data.remove(element)
+                    continue
+                element.user = kept
+                if all(user in unread for user in kept) and (len(dropped) > 0 or hasattr(element, 'held_since')):
+                    if not hasattr(element, 'held_since'):
+                        element.held_since = now
+                        ui_print('[plex] item: "' + element.title + '" was removed by ' + ', '.join(u[0] for u in dropped) + ', keeping it while the watchlist of ' + ', '.join(u[0] for u in kept) + ' cannot be read', debug=ui_settings.debug)
+                    elif now - element.held_since >= self.shared_hold:
+                        ui_print('[plex] item: "' + element.title + '" removed: the watchlist of ' + ', '.join(u[0] for u in kept) + ' could not be read for ' + str(self.shared_hold // 60) + ' minutes')
+                        self.data.remove(element)
+                elif hasattr(element, 'held_since'):
+                    del element.held_since
             try:
                 self.data.sort(key=lambda s: s.watchlistedAt, reverse=True)
             except:
