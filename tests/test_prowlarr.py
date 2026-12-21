@@ -114,3 +114,12 @@ def test_the_download_url_is_tried_when_the_magnet_proxy_fails(api, monkeypatch)
     found = prowlarr.scrape('Sintel', 'Sintel')
     assert api.fetched == [row['magnetUrl'], row['downloadUrl']]
     assert [r.hash.lower() for r in found] == [row['infoHash'].lower()]
+
+
+def test_a_magnet_without_a_hash_falls_back_to_the_download_url(api, monkeypatch):
+    row = next(r for r in FIXTURE['search'] if r.get('magnetUrl') and FIXTURE['resolved'].get(r.get('downloadUrl'), {}).get('body_b64'))
+    broken = dict(FIXTURE['resolved'][row['magnetUrl']], location='magnet:?xt=urn:btih:nothex&dn=Sintel')
+    monkeypatch.setitem(FIXTURE, 'search', [row])
+    monkeypatch.setitem(FIXTURE['resolved'], row['magnetUrl'], broken)
+    found = prowlarr.scrape('Sintel', 'Sintel')
+    assert [r.hash.lower() for r in found] == [row['infoHash'].lower()]
