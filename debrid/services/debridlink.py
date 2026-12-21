@@ -77,6 +77,9 @@ def oauth(code=""):
 
 # Debrid-Link answers floodDetected for an hour, and it then refuses cached adds too
 parked_until = 0
+# probe answers by hash: (cached, time), so repeated checks of an item do not add again
+probed = {}
+probe_limit = 100
 
 def add(url):
     global parked_until
@@ -85,6 +88,48 @@ def add(url):
         parked_until = time.time() + 3600
         ui_print('[debridlink] error: debrid-link rate limit reached, no adds for an hour')
     return response
+
+def held():
+    # every torrent id in the account, or None when the list cannot be read
+    ids = set()
+    page = 0
+    while True:
+        response = get('https://debrid-link.fr/api/v2/seedbox/list?perPage=100&page=' + str(page))
+        if not getattr(response, 'success', False):
+            return None
+        ids.update(torrent.id for torrent in response.value)
+        page = getattr(response.pagination, 'next', -1)
+        if page in [-1, None]:
+            return ids
+
+def remove(torrent_id):
+    headers = {'Authorization': 'Bearer ' + api_key}
+    try:
+        session.delete('https://debrid-link.fr/api/v2/seedbox/' + torrent_id + '/remove', headers=headers)
+    except Exception as e:
+        ui_print("debridlink error: could not remove probe " + torrent_id + ": " + str(e), debug=ui_settings.debug)
+
+def probe(hash, ids):
+    # /seedbox/cached is disabled. A bare hash is only added when debrid-link has the torrent
+    # cached (a miss is notAddTorrent and costs nothing), so the add is the cache check.
+    # Returns True or False, or None when the answer is unknown. Removes what it added.
+    response = add(hash)
+    if getattr(response, 'error', None) == 'notAddTorrent':
+        return False
+    value = getattr(response, 'value', None)
+    if not getattr(response, 'success', False) or value is None:
+        return None
+    if not value.id in ids:
+        remove(value.id)
+    return getattr(value, 'downloadPercent', 0) >= 100
+
+def known(hash):
+    # a hit is remembered for 6 hours, a miss for 30 minutes
+    if hash in probed:
+        result, at = probed[hash]
+        if time.time() - at < (21600 if result else 1800):
+            return result
+    return None
 
 # (required) Download Function.
 def download(element, stream=True, query='', force=False):
@@ -96,31 +141,43 @@ def download(element, stream=True, query='', force=False):
         if time.time() < parked_until:
             return False
         if stream:
-            # The cache check: a bare hash is only added when debrid-link already has the torrent.
-            # A magnet would be accepted uncached and spend a daily add and an active slot.
+            # a magnet would be accepted uncached and spend a daily add and an active slot
             if len(release.hash) != 40:
                 continue
             response = add(release.hash)
-            value = getattr(response, 'value', None)
-            if getattr(response, 'success', False) and getattr(value, 'downloadPercent', 0) >= 100:
-                ui_print('[debridlink] adding cached release: ' + release.title)
-                return True
-            if getattr(response, 'success', False):
-                ui_print('[debridlink] release was added but is not ready yet: ' + release.title, ui_settings.debug)
         else:
             response = add(release.download[0])
-            if getattr(response, 'success', False):
-                ui_print('[debridlink] adding uncached release: ' + release.title)
-                return True
+        if getattr(response, 'success', False):
+            ui_print('[debridlink] adding ' + ('cached' if stream else 'uncached') + ' release: ' + release.title)
+            return True
+        # only a refused torrent moves on: anything else may have been added or will fail again
+        if not getattr(response, 'error', None) in ['notAddTorrent', 'badTorrentFile']:
+            return False
     return False
 
 # (required) Check Function
 def check(element, force=False):
-    # /seedbox/cached is disabled and debrid-link has no other cache check that leaves the
-    # account alone, so every release with a hash stays a candidate; download() adds its bare
-    # hash, which only succeeds when the torrent is cached.
+    hashes = []
     for release in element.Releases[:]:
+        release.cached = [service for service in release.cached if service != short]
         if len(release.hash) != 40:
             element.Releases.remove(release)
-        elif short not in release.cached:
+        elif not release.hash.lower() in hashes:
+            hashes += [release.hash.lower()]
+    cached = set(hash for hash in hashes if known(hash))
+    unknown = [hash for hash in hashes if known(hash) is None]
+    if len(unknown) > 0 and time.time() >= parked_until:
+        ids = held()
+        if ids is not None:
+            for hash in unknown[:probe_limit]:
+                if time.time() < parked_until:
+                    break
+                result = probe(hash, ids)
+                if result is None:
+                    break
+                probed[hash] = (result, time.time())
+                if result:
+                    cached.add(hash)
+    for release in element.Releases:
+        if release.hash.lower() in cached:
             release.cached += [short]
