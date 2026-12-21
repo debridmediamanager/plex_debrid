@@ -1,0 +1,1739 @@
+{
+ "captured": "2026-12-22",
+ "account": "a test Plex account",
+ "responses": {
+  "show": {
+   "method": "GET",
+   "url": "https://metadata.provider.plex.tv/library/metadata/5e1622d34f2292003e91314a?includeUserState=1&X-Plex-Token=TOKEN",
+   "status": 200,
+   "body": {
+    "MediaContainer": {
+     "librarySectionID": "home",
+     "librarySectionTitle": "Metadata",
+     "offset": 0,
+     "totalSize": 1,
+     "identifier": "tv.plex.provider.metadata",
+     "size": 1,
+     "Metadata": [
+      {
+       "art": "https://image.tmdb.org/t/p/original/ixgFmf1X59PUZam2qbAfskx2gQr.jpg",
+       "banner": "https://metadata-static.plex.tv/4/cb525b2a0e/4bc4dd95d3642614b8149d43fb11379f.jpg",
+       "guid": "plex://show/5e1622d34f2292003e91314a",
+       "isTopRated": true,
+       "isTopWatchlisted": true,
+       "key": "/library/metadata/5e1622d34f2292003e91314a/children",
+       "rating": 9.5,
+       "ratingKey": "5e1622d34f2292003e91314a",
+       "studio": "Endeavor Content",
+       "summary": "Mark leads a team of office workers whose memories have been surgically divided between their work and personal lives. When a mysterious colleague appears outside of work, it begins a journey to discover the truth about their jobs.",
+       "type": "show",
+       "addedAt": 1645142400,
+       "audienceRating": 8,
+       "audienceRatingImage": "rottentomatoes://image.rating.upright",
+       "childCount": 3,
+       "contentRating": "TV-MA",
+       "duration": 3000000,
+       "imdbRatingCount": 419479,
+       "isContinuingSeries": true,
+       "lastEpisodeOriginallyAvailableAt": "2025-03-20",
+       "lastSeasonOriginallyAvailableAt": "2025-01-16",
+       "leafCount": 20,
+       "originallyAvailableAt": "2022-02-18",
+       "publicPagesURL": "https://watch.plex.tv/show/severance",
+       "ratingImage": "rottentomatoes://image.rating.ripe",
+       "slug": "severance",
+       "theme": "https://tvthemes.plexapp.com/5e1622d34f2292003e91314a.mp3?verify=1797811200-VHx4G7YB4n5sTYt1gWh2XoHLpt_IMsgtRmjxysNXUG4",
+       "thumb": "https://image.tmdb.org/t/p/original/pPHpeI2X1qEd1CS1SeyrdhZ4qnT.jpg",
+       "title": "Severance",
+       "userRating": 8,
+       "viewedLeafCount": 19,
+       "year": 2022,
+       "Genre": [
+        {
+         "filter": "genre=5d9c046c705e7a001e6c8d9a",
+         "id": "5d9c046c705e7a001e6c8d9a",
+         "key": "/library/sections/home/all?genre=5d9c046c705e7a001e6c8d9a",
+         "ratingKey": "genre_5d9c046c705e7a001e6c8d9a",
+         "slug": "drama",
+         "tag": "Drama",
+         "type": "directory",
+         "context": "tag.genre"
+        },
+        {
+         "filter": "genre=5d9c046c2192ba001f2ff6c4",
+         "id": "5d9c046c2192ba001f2ff6c4",
+         "key": "/library/sections/home/all?genre=5d9c046c2192ba001f2ff6c4",
+         "ratingKey": "genre_5d9c046c2192ba001f2ff6c4",
+         "slug": "sci-fi",
+         "tag": "Science Fiction",
+         "type": "directory",
+         "originalTag": "Sci-Fi",
+         "context": "tag.genre"
+        },
+        {
+         "filter": "genre=5d9c046c705e7a001e6c8d9e",
+         "id": "5d9c046c705e7a001e6c8d9e",
+         "key": "/library/sections/home/all?genre=5d9c046c705e7a001e6c8d9e",
+         "ratingKey": "genre_5d9c046c705e7a001e6c8d9e",
+         "slug": "mystery",
+         "tag": "Mystery",
+         "type": "directory",
+         "context": "tag.genre"
+        },
+        {
+         "filter": "genre=5d9c046c2192ba001f2ff6c5",
+         "id": "5d9c046c2192ba001f2ff6c5",
+         "key": "/library/sections/home/all?genre=5d9c046c2192ba001f2ff6c5",
+         "ratingKey": "genre_5d9c046c2192ba001f2ff6c5",
+         "slug": "thriller",
+         "tag": "Thriller",
+         "type": "directory",
+         "context": "tag.genre"
+        },
+        {
+         "filter": "genre=5d9c07e808fddd001f28de45",
+         "id": "5d9c07e808fddd001f28de45",
+         "key": "/library/sections/home/all?genre=5d9c07e808fddd001f28de45",
+         "ratingKey": "genre_5d9c07e808fddd001f28de45",
+         "slug": "sci-fi-and-fantasy",
+         "tag": "Sci-Fi & Fantasy",
+         "type": "directory",
+         "context": "tag.genre"
+        }
+       ],
+       "Guid": [
+        {
+         "id": "imdb://tt11280740"
+        },
+        {
+         "id": "tmdb://95396"
+        },
+        {
+         "id": "tvdb://371980"
+        }
+       ],
+       "Rating": [
+        {
+         "image": "imdb://image.rating",
+         "type": "audience",
+         "value": 8.6
+        },
+        {
+         "image": "rottentomatoes://image.rating.ripe",
+         "type": "critic",
+         "value": 9.5
+        },
+        {
+         "image": "rottentomatoes://image.rating.upright",
+         "type": "audience",
+         "value": 8
+        },
+        {
+         "image": "themoviedb://image.rating",
+         "type": "audience",
+         "value": 8.384
+        }
+       ],
+       "Country": [
+        {
+         "tag": "United States of America"
+        }
+       ],
+       "Network": [
+        {
+         "tag": "Apple TV"
+        }
+       ],
+       "SeasonType": [
+        {
+         "id": "tmdbAiring",
+         "source": "tmdb",
+         "tag": "Aired",
+         "title": "The Movie Database (Aired)"
+        },
+        {
+         "id": "tvdbAiring",
+         "source": "tvdb",
+         "tag": "Aired",
+         "title": "Deprecated - TheTVDB (Aired)"
+        }
+       ],
+       "Studio": [
+        {
+         "tag": "Endeavor Content"
+        },
+        {
+         "tag": "Red Hour"
+        },
+        {
+         "tag": "Fifth Season"
+        },
+        {
+         "tag": "Animals & People"
+        },
+        {
+         "tag": "Westward"
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "show_children": {
+   "method": "GET",
+   "url": "https://metadata.provider.plex.tv/library/metadata/5e1622d34f2292003e91314a/children?includeUserState=1&X-Plex-Container-Size=200&X-Plex-Container-Start=0&X-Plex-Token=TOKEN",
+   "status": 200,
+   "body": {
+    "MediaContainer": {
+     "librarySectionID": "home",
+     "librarySectionTitle": "Metadata",
+     "offset": 0,
+     "totalSize": 4,
+     "identifier": "tv.plex.provider.metadata",
+     "size": 4,
+     "Metadata": [
+      {
+       "guid": "plex://season/679becddfeb79f9e1d62d7de",
+       "key": "/library/metadata/679becddfeb79f9e1d62d7de/children",
+       "ratingKey": "679becddfeb79f9e1d62d7de",
+       "type": "season",
+       "addedAt": 1639526400,
+       "contentRating": "TV-MA",
+       "hasGenericTitle": true,
+       "index": 0,
+       "lastEpisodeOriginallyAvailableAt": "2021-12-15",
+       "leafCount": 1,
+       "originallyAvailableAt": "2021-12-15",
+       "parentArt": "https://image.tmdb.org/t/p/original/ixgFmf1X59PUZam2qbAfskx2gQr.jpg",
+       "parentGuid": "plex://show/5e1622d34f2292003e91314a",
+       "parentKey": "/library/metadata/5e1622d34f2292003e91314a",
+       "parentRatingKey": "5e1622d34f2292003e91314a",
+       "parentSlug": "severance",
+       "parentTheme": "https://tvthemes.plexapp.com/5e1622d34f2292003e91314a.mp3?verify=1797811200-VHx4G7YB4n5sTYt1gWh2XoHLpt_IMsgtRmjxysNXUG4",
+       "parentThumb": "https://image.tmdb.org/t/p/original/pPHpeI2X1qEd1CS1SeyrdhZ4qnT.jpg",
+       "parentTitle": "Severance",
+       "parentType": "show",
+       "publicPagesURL": "https://watch.plex.tv/show/severance/season/0",
+       "thumb": "https://image.tmdb.org/t/p/original/f3E2o8DbW9QSzu31yY3Q1av5JO7.jpg",
+       "title": "Specials",
+       "viewedLeafCount": 0,
+       "year": 2021,
+       "Guid": [
+        {
+         "id": "tmdb://443382"
+        },
+        {
+         "id": "tvdb://1985531"
+        }
+       ]
+      },
+      {
+       "art": "https://metadata-static.plex.tv/3/gracenote/3fddbaa1e286db87b0b722753c174f73.jpg",
+       "banner": "https://assets.fanart.tv/fanart/severance-6401951cc0e73.jpg",
+       "guid": "plex://season/5e1622d34f2292003e91314e",
+       "key": "/library/metadata/5e1622d34f2292003e91314e/children",
+       "rating": 9.7,
+       "ratingKey": "5e1622d34f2292003e91314e",
+       "summary": "At Lumon Industries, employees undergo \"severance,\" a procedure dividing their work and personal memories. Mark, a grieving team leader, begins to uncover the dark secrets of the company, forcing him and his coworkers to confront questions of identity, free will, and corporate control.",
+       "type": "season",
+       "addedAt": 1645056000,
+       "audienceRating": 8.6,
+       "audienceRatingImage": "rottentomatoes://image.rating.upright",
+       "contentRating": "TV-MA",
+       "hasGenericTitle": true,
+       "index": 1,
+       "lastEpisodeOriginallyAvailableAt": "2022-04-07",
+       "leafCount": 9,
+       "originallyAvailableAt": "2022-02-17",
+       "parentArt": "https://image.tmdb.org/t/p/original/ixgFmf1X59PUZam2qbAfskx2gQr.jpg",
+       "parentGuid": "plex://show/5e1622d34f2292003e91314a",
+       "parentKey": "/library/metadata/5e1622d34f2292003e91314a",
+       "parentRatingKey": "5e1622d34f2292003e91314a",
+       "parentSlug": "severance",
+       "parentTheme": "https://tvthemes.plexapp.com/5e1622d34f2292003e91314a.mp3?verify=1797811200-VHx4G7YB4n5sTYt1gWh2XoHLpt_IMsgtRmjxysNXUG4",
+       "parentThumb": "https://image.tmdb.org/t/p/original/pPHpeI2X1qEd1CS1SeyrdhZ4qnT.jpg",
+       "parentTitle": "Severance",
+       "parentType": "show",
+       "publicPagesURL": "https://watch.plex.tv/show/severance/season/1",
+       "ratingImage": "rottentomatoes://image.rating.ripe",
+       "thumb": "https://image.tmdb.org/t/p/original/lFf6LLrQjYldcZItzOkGmMMigP7.jpg",
+       "title": "Season 1",
+       "viewedLeafCount": 9,
+       "year": 2022,
+       "Guid": [
+        {
+         "id": "tmdb://135726"
+        },
+        {
+         "id": "tvdb://1971742"
+        }
+       ],
+       "Rating": [
+        {
+         "image": "rottentomatoes://image.rating.ripe",
+         "type": "critic",
+         "value": 9.7
+        },
+        {
+         "image": "rottentomatoes://image.rating.upright",
+         "type": "audience",
+         "value": 8.6
+        }
+       ]
+      },
+      {
+       "art": "https://metadata-static.plex.tv/2/gracenote/2b0b3e73cba53ddc4a276ab95a2ff2a8.jpg",
+       "banner": "https://assets.fanart.tv/fanart/severance-682db7ee47623.jpg",
+       "guid": "plex://season/63724a10ddefbb047bd77169",
+       "key": "/library/metadata/63724a10ddefbb047bd77169/children",
+       "rating": 9.4,
+       "ratingKey": "63724a10ddefbb047bd77169",
+       "summary": "Mark and his friends learn the dire consequences of trifling with the severance barrier, leading them further down a path of woe.",
+       "type": "season",
+       "addedAt": 1736985600,
+       "audienceRating": 7.4,
+       "audienceRatingImage": "rottentomatoes://image.rating.upright",
+       "contentRating": "TV-MA",
+       "hasGenericTitle": true,
+       "index": 2,
+       "lastEpisodeOriginallyAvailableAt": "2025-03-20",
+       "leafCount": 10,
+       "originallyAvailableAt": "2025-01-16",
+       "parentArt": "https://image.tmdb.org/t/p/original/ixgFmf1X59PUZam2qbAfskx2gQr.jpg",
+       "parentGuid": "plex://show/5e1622d34f2292003e91314a",
+       "parentKey": "/library/metadata/5e1622d34f2292003e91314a",
+       "parentRatingKey": "5e1622d34f2292003e91314a",
+       "parentSlug": "severance",
+       "parentTheme": "https://tvthemes.plexapp.com/5e1622d34f2292003e91314a.mp3?verify=1797811200-VHx4G7YB4n5sTYt1gWh2XoHLpt_IMsgtRmjxysNXUG4",
+       "parentThumb": "https://image.tmdb.org/t/p/original/pPHpeI2X1qEd1CS1SeyrdhZ4qnT.jpg",
+       "parentTitle": "Severance",
+       "parentType": "show",
+       "publicPagesURL": "https://watch.plex.tv/show/severance/season/2",
+       "ratingImage": "rottentomatoes://image.rating.ripe",
+       "thumb": "https://image.tmdb.org/t/p/original/Rb7sga832Cyqvafd7CqOzbwdK4.jpg",
+       "title": "Season 2",
+       "viewedLeafCount": 10,
+       "year": 2025,
+       "Guid": [
+        {
+         "id": "tmdb://401674"
+        },
+        {
+         "id": "tvdb://2136511"
+        }
+       ],
+       "Rating": [
+        {
+         "image": "rottentomatoes://image.rating.ripe",
+         "type": "critic",
+         "value": 9.4
+        },
+        {
+         "image": "rottentomatoes://image.rating.upright",
+         "type": "audience",
+         "value": 7.4
+        }
+       ]
+      },
+      {
+       "guid": "plex://season/67dec345e4d7011c1d2db10f",
+       "key": "/library/metadata/67dec345e4d7011c1d2db10f/children",
+       "ratingKey": "67dec345e4d7011c1d2db10f",
+       "type": "season",
+       "contentRating": "TV-MA",
+       "hasGenericTitle": true,
+       "index": 3,
+       "leafCount": 0,
+       "parentArt": "https://image.tmdb.org/t/p/original/ixgFmf1X59PUZam2qbAfskx2gQr.jpg",
+       "parentGuid": "plex://show/5e1622d34f2292003e91314a",
+       "parentKey": "/library/metadata/5e1622d34f2292003e91314a",
+       "parentRatingKey": "5e1622d34f2292003e91314a",
+       "parentSlug": "severance",
+       "parentTheme": "https://tvthemes.plexapp.com/5e1622d34f2292003e91314a.mp3?verify=1797811200-VHx4G7YB4n5sTYt1gWh2XoHLpt_IMsgtRmjxysNXUG4",
+       "parentThumb": "https://image.tmdb.org/t/p/original/pPHpeI2X1qEd1CS1SeyrdhZ4qnT.jpg",
+       "parentTitle": "Severance",
+       "parentType": "show",
+       "publicPagesURL": "https://watch.plex.tv/show/severance/season/3",
+       "title": "Season 3",
+       "viewedLeafCount": 0,
+       "Guid": [
+        {
+         "id": "tmdb://447475"
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "season_children": {
+   "method": "GET",
+   "url": "https://metadata.provider.plex.tv/library/metadata/5e1622d34f2292003e91314e/children?includeUserState=1&X-Plex-Container-Size=200&X-Plex-Container-Start=0&X-Plex-Token=TOKEN",
+   "status": 200,
+   "body": {
+    "MediaContainer": {
+     "librarySectionID": "home",
+     "librarySectionTitle": "Metadata",
+     "offset": 0,
+     "totalSize": 9,
+     "identifier": "tv.plex.provider.metadata",
+     "size": 9,
+     "Metadata": [
+      {
+       "guid": "plex://episode/5e1622d34f2292003e913150",
+       "key": "/library/metadata/5e1622d34f2292003e913150",
+       "ratingKey": "5e1622d34f2292003e913150",
+       "summary": "Mark is promoted to lead a team who've had their memories surgically divided between their work and personal lives.",
+       "type": "episode",
+       "addedAt": 1645056000,
+       "audienceRating": 8.1,
+       "audienceRatingImage": "imdb://image.rating",
+       "contentRating": "TV-MA",
+       "duration": 3540000,
+       "grandparentArt": "https://image.tmdb.org/t/p/original/ixgFmf1X59PUZam2qbAfskx2gQr.jpg",
+       "grandparentGuid": "plex://show/5e1622d34f2292003e91314a",
+       "grandparentKey": "/library/metadata/5e1622d34f2292003e91314a",
+       "grandparentRatingKey": "5e1622d34f2292003e91314a",
+       "grandparentSlug": "severance",
+       "grandparentTheme": "https://tvthemes.plexapp.com/5e1622d34f2292003e91314a.mp3?verify=1797811200-VHx4G7YB4n5sTYt1gWh2XoHLpt_IMsgtRmjxysNXUG4",
+       "grandparentThumb": "https://image.tmdb.org/t/p/original/pPHpeI2X1qEd1CS1SeyrdhZ4qnT.jpg",
+       "grandparentTitle": "Severance",
+       "grandparentType": "show",
+       "imdbRatingCount": 18603,
+       "index": 1,
+       "lastViewedAt": 1760911341,
+       "originallyAvailableAt": "2022-02-17",
+       "parentArt": "https://metadata-static.plex.tv/3/gracenote/3fddbaa1e286db87b0b722753c174f73.jpg",
+       "parentGuid": "plex://season/5e1622d34f2292003e91314e",
+       "parentIndex": 1,
+       "parentKey": "/library/metadata/5e1622d34f2292003e91314e",
+       "parentRatingKey": "5e1622d34f2292003e91314e",
+       "parentThumb": "https://image.tmdb.org/t/p/original/lFf6LLrQjYldcZItzOkGmMMigP7.jpg",
+       "parentTitle": "Season 1",
+       "parentType": "season",
+       "publicPagesURL": "https://watch.plex.tv/show/severance/season/1/episode/1",
+       "thumb": "https://image.tmdb.org/t/p/original/sP3GZe9j7BY3CAyZGFuZxxnGpN1.jpg",
+       "title": "Good News About Hell",
+       "viewCount": 1,
+       "viewOffset": 0,
+       "viewState": "complete",
+       "year": 2022,
+       "Guid": [
+        {
+         "id": "imdb://tt11650328"
+        },
+        {
+         "id": "tmdb://1982925"
+        },
+        {
+         "id": "tvdb://8891221"
+        }
+       ],
+       "Rating": [
+        {
+         "image": "imdb://image.rating",
+         "type": "audience",
+         "value": 8.1
+        },
+        {
+         "image": "themoviedb://image.rating",
+         "type": "audience",
+         "value": 8.2
+        }
+       ]
+      },
+      {
+       "guid": "plex://episode/61bca2111ebce73e88192342",
+       "key": "/library/metadata/61bca2111ebce73e88192342",
+       "ratingKey": "61bca2111ebce73e88192342",
+       "summary": "The team train new hire Helly on macrodata refinement. Mark takes a day off to meet with a mysterious former colleague.",
+       "type": "episode",
+       "addedAt": 1645056000,
+       "audienceRating": 8,
+       "audienceRatingImage": "imdb://image.rating",
+       "contentRating": "TV-MA",
+       "duration": 3420000,
+       "grandparentArt": "https://image.tmdb.org/t/p/original/ixgFmf1X59PUZam2qbAfskx2gQr.jpg",
+       "grandparentGuid": "plex://show/5e1622d34f2292003e91314a",
+       "grandparentKey": "/library/metadata/5e1622d34f2292003e91314a",
+       "grandparentRatingKey": "5e1622d34f2292003e91314a",
+       "grandparentSlug": "severance",
+       "grandparentTheme": "https://tvthemes.plexapp.com/5e1622d34f2292003e91314a.mp3?verify=1797811200-VHx4G7YB4n5sTYt1gWh2XoHLpt_IMsgtRmjxysNXUG4",
+       "grandparentThumb": "https://image.tmdb.org/t/p/original/pPHpeI2X1qEd1CS1SeyrdhZ4qnT.jpg",
+       "grandparentTitle": "Severance",
+       "grandparentType": "show",
+       "imdbRatingCount": 15728,
+       "index": 2,
+       "lastViewedAt": 1760914498,
+       "originallyAvailableAt": "2022-02-17",
+       "parentArt": "https://metadata-static.plex.tv/3/gracenote/3fddbaa1e286db87b0b722753c174f73.jpg",
+       "parentGuid": "plex://season/5e1622d34f2292003e91314e",
+       "parentIndex": 1,
+       "parentKey": "/library/metadata/5e1622d34f2292003e91314e",
+       "parentRatingKey": "5e1622d34f2292003e91314e",
+       "parentThumb": "https://image.tmdb.org/t/p/original/lFf6LLrQjYldcZItzOkGmMMigP7.jpg",
+       "parentTitle": "Season 1",
+       "parentType": "season",
+       "publicPagesURL": "https://watch.plex.tv/show/severance/season/1/episode/2",
+       "thumb": "https://image.tmdb.org/t/p/original/wIQP0P2tyE7VRIN3xR8Efq7UgKt.jpg",
+       "title": "Half Loop",
+       "viewCount": 1,
+       "viewOffset": 0,
+       "viewState": "complete",
+       "year": 2022,
+       "Guid": [
+        {
+         "id": "imdb://tt13393872"
+        },
+        {
+         "id": "tmdb://3396429"
+        },
+        {
+         "id": "tvdb://8891222"
+        }
+       ],
+       "Rating": [
+        {
+         "image": "imdb://image.rating",
+         "type": "audience",
+         "value": 8
+        },
+        {
+         "image": "themoviedb://image.rating",
+         "type": "audience",
+         "value": 8.3
+        }
+       ]
+      },
+      {
+       "guid": "plex://episode/61bca2111ebce73e88192341",
+       "key": "/library/metadata/61bca2111ebce73e88192341",
+       "ratingKey": "61bca2111ebce73e88192341",
+       "summary": "Mark takes the team on a field trip, but Helly continues to rebel. A deteriorating Petey struggles to tell Mark about Lumon’s misdeeds.",
+       "type": "episode",
+       "addedAt": 1645660800,
+       "audienceRating": 7.7,
+       "audienceRatingImage": "imdb://image.rating",
+       "contentRating": "TV-MA",
+       "duration": 3600000,
+       "grandparentArt": "https://image.tmdb.org/t/p/original/ixgFmf1X59PUZam2qbAfskx2gQr.jpg",
+       "grandparentGuid": "plex://show/5e1622d34f2292003e91314a",
+       "grandparentKey": "/library/metadata/5e1622d34f2292003e91314a",
+       "grandparentRatingKey": "5e1622d34f2292003e91314a",
+       "grandparentSlug": "severance",
+       "grandparentTheme": "https://tvthemes.plexapp.com/5e1622d34f2292003e91314a.mp3?verify=1797811200-VHx4G7YB4n5sTYt1gWh2XoHLpt_IMsgtRmjxysNXUG4",
+       "grandparentThumb": "https://image.tmdb.org/t/p/original/pPHpeI2X1qEd1CS1SeyrdhZ4qnT.jpg",
+       "grandparentTitle": "Severance",
+       "grandparentType": "show",
+       "imdbRatingCount": 14935,
+       "index": 3,
+       "lastViewedAt": 1760919056,
+       "originallyAvailableAt": "2022-02-24",
+       "parentArt": "https://metadata-static.plex.tv/3/gracenote/3fddbaa1e286db87b0b722753c174f73.jpg",
+       "parentGuid": "plex://season/5e1622d34f2292003e91314e",
+       "parentIndex": 1,
+       "parentKey": "/library/metadata/5e1622d34f2292003e91314e",
+       "parentRatingKey": "5e1622d34f2292003e91314e",
+       "parentThumb": "https://image.tmdb.org/t/p/original/lFf6LLrQjYldcZItzOkGmMMigP7.jpg",
+       "parentTitle": "Season 1",
+       "parentType": "season",
+       "publicPagesURL": "https://watch.plex.tv/show/severance/season/1/episode/3",
+       "thumb": "https://image.tmdb.org/t/p/original/yezUFOqLt0U3haSYc5gIBzfsPvo.jpg",
+       "title": "In Perpetuity",
+       "viewCount": 1,
+       "viewOffset": 0,
+       "viewState": "complete",
+       "year": 2022,
+       "Guid": [
+        {
+         "id": "imdb://tt13399816"
+        },
+        {
+         "id": "tmdb://3396430"
+        },
+        {
+         "id": "tvdb://8891223"
+        }
+       ],
+       "Rating": [
+        {
+         "image": "imdb://image.rating",
+         "type": "audience",
+         "value": 7.7
+        },
+        {
+         "image": "themoviedb://image.rating",
+         "type": "audience",
+         "value": 8
+        }
+       ],
+       "Summary": [
+        {
+         "size": 100,
+         "tag": "Mark takes the team on a field trip, but Helly continues to rebel.",
+         "type": "default"
+        }
+       ]
+      },
+      {
+       "guid": "plex://episode/61bca2111ebce73e88192340",
+       "key": "/library/metadata/61bca2111ebce73e88192340",
+       "ratingKey": "61bca2111ebce73e88192340",
+       "summary": "Irving finds an intriguing book at work. Helly aggressively pursues a meeting with her Outie. Mark attends a funeral with Ms. Selvig.",
+       "type": "episode",
+       "addedAt": 1646265600,
+       "audienceRating": 8.2,
+       "audienceRatingImage": "imdb://image.rating",
+       "contentRating": "TV-MA",
+       "duration": 3000000,
+       "grandparentArt": "https://image.tmdb.org/t/p/original/ixgFmf1X59PUZam2qbAfskx2gQr.jpg",
+       "grandparentGuid": "plex://show/5e1622d34f2292003e91314a",
+       "grandparentKey": "/library/metadata/5e1622d34f2292003e91314a",
+       "grandparentRatingKey": "5e1622d34f2292003e91314a",
+       "grandparentSlug": "severance",
+       "grandparentTheme": "https://tvthemes.plexapp.com/5e1622d34f2292003e91314a.mp3?verify=1797811200-VHx4G7YB4n5sTYt1gWh2XoHLpt_IMsgtRmjxysNXUG4",
+       "grandparentThumb": "https://image.tmdb.org/t/p/original/pPHpeI2X1qEd1CS1SeyrdhZ4qnT.jpg",
+       "grandparentTitle": "Severance",
+       "grandparentType": "show",
+       "imdbRatingCount": 14934,
+       "index": 4,
+       "lastViewedAt": 1760922140,
+       "originallyAvailableAt": "2022-03-03",
+       "parentArt": "https://metadata-static.plex.tv/3/gracenote/3fddbaa1e286db87b0b722753c174f73.jpg",
+       "parentGuid": "plex://season/5e1622d34f2292003e91314e",
+       "parentIndex": 1,
+       "parentKey": "/library/metadata/5e1622d34f2292003e91314e",
+       "parentRatingKey": "5e1622d34f2292003e91314e",
+       "parentThumb": "https://image.tmdb.org/t/p/original/lFf6LLrQjYldcZItzOkGmMMigP7.jpg",
+       "parentTitle": "Season 1",
+       "parentType": "season",
+       "publicPagesURL": "https://watch.plex.tv/show/severance/season/1/episode/4",
+       "thumb": "https://image.tmdb.org/t/p/original/dzQJeDznS0I4spAqTImiLH9p252.jpg",
+       "title": "The You You Are",
+       "viewCount": 1,
+       "viewOffset": 0,
+       "viewState": "complete",
+       "year": 2022,
+       "Guid": [
+        {
+         "id": "imdb://tt13411248"
+        },
+        {
+         "id": "tmdb://3396431"
+        },
+        {
+         "id": "tvdb://8891224"
+        }
+       ],
+       "Rating": [
+        {
+         "image": "imdb://image.rating",
+         "type": "audience",
+         "value": 8.2
+        },
+        {
+         "image": "themoviedb://image.rating",
+         "type": "audience",
+         "value": 8.3
+        }
+       ]
+      },
+      {
+       "guid": "plex://episode/61bca2111ebce73e8819233f",
+       "key": "/library/metadata/61bca2111ebce73e8819233f",
+       "ratingKey": "61bca2111ebce73e8819233f",
+       "summary": "Irving and Dylan confront Burt about his lies. Mark and Helly discover a strange new department.",
+       "type": "episode",
+       "addedAt": 1646870400,
+       "audienceRating": 7.7,
+       "audienceRatingImage": "imdb://image.rating",
+       "contentRating": "TV-MA",
+       "duration": 2820000,
+       "grandparentArt": "https://image.tmdb.org/t/p/original/ixgFmf1X59PUZam2qbAfskx2gQr.jpg",
+       "grandparentGuid": "plex://show/5e1622d34f2292003e91314a",
+       "grandparentKey": "/library/metadata/5e1622d34f2292003e91314a",
+       "grandparentRatingKey": "5e1622d34f2292003e91314a",
+       "grandparentSlug": "severance",
+       "grandparentTheme": "https://tvthemes.plexapp.com/5e1622d34f2292003e91314a.mp3?verify=1797811200-VHx4G7YB4n5sTYt1gWh2XoHLpt_IMsgtRmjxysNXUG4",
+       "grandparentThumb": "https://image.tmdb.org/t/p/original/pPHpeI2X1qEd1CS1SeyrdhZ4qnT.jpg",
+       "grandparentTitle": "Severance",
+       "grandparentType": "show",
+       "imdbRatingCount": 14263,
+       "index": 5,
+       "lastViewedAt": 1760981091,
+       "originallyAvailableAt": "2022-03-10",
+       "parentArt": "https://metadata-static.plex.tv/3/gracenote/3fddbaa1e286db87b0b722753c174f73.jpg",
+       "parentGuid": "plex://season/5e1622d34f2292003e91314e",
+       "parentIndex": 1,
+       "parentKey": "/library/metadata/5e1622d34f2292003e91314e",
+       "parentRatingKey": "5e1622d34f2292003e91314e",
+       "parentThumb": "https://image.tmdb.org/t/p/original/lFf6LLrQjYldcZItzOkGmMMigP7.jpg",
+       "parentTitle": "Season 1",
+       "parentType": "season",
+       "publicPagesURL": "https://watch.plex.tv/show/severance/season/1/episode/5",
+       "thumb": "https://image.tmdb.org/t/p/original/oy4BZotFbNX5YoPkWuWF3kcdMVw.jpg",
+       "title": "The Grim Barbarity of Optics and Design",
+       "viewCount": 1,
+       "viewOffset": 0,
+       "viewState": "complete",
+       "year": 2022,
+       "Guid": [
+        {
+         "id": "imdb://tt13424090"
+        },
+        {
+         "id": "tmdb://3396432"
+        },
+        {
+         "id": "tvdb://8891225"
+        }
+       ],
+       "Rating": [
+        {
+         "image": "imdb://image.rating",
+         "type": "audience",
+         "value": 7.7
+        },
+        {
+         "image": "themoviedb://image.rating",
+         "type": "audience",
+         "value": 8
+        }
+       ],
+       "Summary": [
+        {
+         "size": 100,
+         "tag": "Irving and Dylan confront Burt about his lies. Mark and Helly discover a strange new department.",
+         "type": "default"
+        }
+       ]
+      },
+      {
+       "guid": "plex://episode/61bca2111ebce73e8819233e",
+       "key": "/library/metadata/61bca2111ebce73e8819233e",
+       "ratingKey": "61bca2111ebce73e8819233e",
+       "summary": "The team angers Cobel by forming an alliance.",
+       "type": "episode",
+       "addedAt": 1647475200,
+       "audienceRating": 7.9,
+       "audienceRatingImage": "imdb://image.rating",
+       "contentRating": "TV-MA",
+       "duration": 2640000,
+       "grandparentArt": "https://image.tmdb.org/t/p/original/ixgFmf1X59PUZam2qbAfskx2gQr.jpg",
+       "grandparentGuid": "plex://show/5e1622d34f2292003e91314a",
+       "grandparentKey": "/library/metadata/5e1622d34f2292003e91314a",
+       "grandparentRatingKey": "5e1622d34f2292003e91314a",
+       "grandparentSlug": "severance",
+       "grandparentTheme": "https://tvthemes.plexapp.com/5e1622d34f2292003e91314a.mp3?verify=1797811200-VHx4G7YB4n5sTYt1gWh2XoHLpt_IMsgtRmjxysNXUG4",
+       "grandparentThumb": "https://image.tmdb.org/t/p/original/pPHpeI2X1qEd1CS1SeyrdhZ4qnT.jpg",
+       "grandparentTitle": "Severance",
+       "grandparentType": "show",
+       "imdbRatingCount": 14066,
+       "index": 6,
+       "lastViewedAt": 1760983467,
+       "originallyAvailableAt": "2022-03-17",
+       "parentArt": "https://metadata-static.plex.tv/3/gracenote/3fddbaa1e286db87b0b722753c174f73.jpg",
+       "parentGuid": "plex://season/5e1622d34f2292003e91314e",
+       "parentIndex": 1,
+       "parentKey": "/library/metadata/5e1622d34f2292003e91314e",
+       "parentRatingKey": "5e1622d34f2292003e91314e",
+       "parentThumb": "https://image.tmdb.org/t/p/original/lFf6LLrQjYldcZItzOkGmMMigP7.jpg",
+       "parentTitle": "Season 1",
+       "parentType": "season",
+       "publicPagesURL": "https://watch.plex.tv/show/severance/season/1/episode/6",
+       "thumb": "https://image.tmdb.org/t/p/original/3fQp0pUtgDkqqyEbXY8KKCZPMU7.jpg",
+       "title": "Hide and Seek",
+       "viewCount": 1,
+       "viewOffset": 0,
+       "viewState": "complete",
+       "year": 2022,
+       "Guid": [
+        {
+         "id": "imdb://tt13424092"
+        },
+        {
+         "id": "tmdb://3396433"
+        },
+        {
+         "id": "tvdb://8891226"
+        }
+       ],
+       "Rating": [
+        {
+         "image": "imdb://image.rating",
+         "type": "audience",
+         "value": 7.9
+        },
+        {
+         "image": "themoviedb://image.rating",
+         "type": "audience",
+         "value": 8.1
+        }
+       ],
+       "Summary": [
+        {
+         "size": 100,
+         "tag": "The team angers Cobel by forming an alliance.",
+         "type": "default"
+        }
+       ]
+      },
+      {
+       "guid": "plex://episode/61bca2111ebce73e8819233d",
+       "key": "/library/metadata/61bca2111ebce73e8819233d",
+       "ratingKey": "61bca2111ebce73e8819233d",
+       "summary": "Mark and the team encounter new security measures from Cobel.",
+       "type": "episode",
+       "addedAt": 1648080000,
+       "audienceRating": 8.9,
+       "audienceRatingImage": "imdb://image.rating",
+       "contentRating": "TV-MA",
+       "duration": 3180000,
+       "grandparentArt": "https://image.tmdb.org/t/p/original/ixgFmf1X59PUZam2qbAfskx2gQr.jpg",
+       "grandparentGuid": "plex://show/5e1622d34f2292003e91314a",
+       "grandparentKey": "/library/metadata/5e1622d34f2292003e91314a",
+       "grandparentRatingKey": "5e1622d34f2292003e91314a",
+       "grandparentSlug": "severance",
+       "grandparentTheme": "https://tvthemes.plexapp.com/5e1622d34f2292003e91314a.mp3?verify=1797811200-VHx4G7YB4n5sTYt1gWh2XoHLpt_IMsgtRmjxysNXUG4",
+       "grandparentThumb": "https://image.tmdb.org/t/p/original/pPHpeI2X1qEd1CS1SeyrdhZ4qnT.jpg",
+       "grandparentTitle": "Severance",
+       "grandparentType": "show",
+       "imdbRatingCount": 17427,
+       "index": 7,
+       "lastViewedAt": 1760986319,
+       "originallyAvailableAt": "2022-03-24",
+       "parentArt": "https://metadata-static.plex.tv/3/gracenote/3fddbaa1e286db87b0b722753c174f73.jpg",
+       "parentGuid": "plex://season/5e1622d34f2292003e91314e",
+       "parentIndex": 1,
+       "parentKey": "/library/metadata/5e1622d34f2292003e91314e",
+       "parentRatingKey": "5e1622d34f2292003e91314e",
+       "parentThumb": "https://image.tmdb.org/t/p/original/lFf6LLrQjYldcZItzOkGmMMigP7.jpg",
+       "parentTitle": "Season 1",
+       "parentType": "season",
+       "publicPagesURL": "https://watch.plex.tv/show/severance/season/1/episode/7",
+       "thumb": "https://image.tmdb.org/t/p/original/gHoKlbC2esqq3SXm0ZCcl3bzpFZ.jpg",
+       "title": "Defiant Jazz",
+       "viewCount": 1,
+       "viewOffset": 0,
+       "viewState": "complete",
+       "year": 2022,
+       "Guid": [
+        {
+         "id": "imdb://tt13424094"
+        },
+        {
+         "id": "tmdb://3396434"
+        },
+        {
+         "id": "tvdb://8891227"
+        }
+       ],
+       "Rating": [
+        {
+         "image": "imdb://image.rating",
+         "type": "audience",
+         "value": 8.9
+        },
+        {
+         "image": "themoviedb://image.rating",
+         "type": "audience",
+         "value": 8.8
+        }
+       ],
+       "Summary": [
+        {
+         "size": 100,
+         "tag": "Mark and the team encounter new security measures from Cobel.",
+         "type": "default"
+        }
+       ]
+      },
+      {
+       "guid": "plex://episode/61bca2111ebce73e8819233c",
+       "key": "/library/metadata/61bca2111ebce73e8819233c",
+       "ratingKey": "61bca2111ebce73e8819233c",
+       "summary": "The team prepares a plan. Mark attends Devon and Ricken’s party.",
+       "type": "episode",
+       "addedAt": 1648684800,
+       "audienceRating": 8.9,
+       "audienceRatingImage": "imdb://image.rating",
+       "contentRating": "TV-MA",
+       "duration": 3000000,
+       "grandparentArt": "https://image.tmdb.org/t/p/original/ixgFmf1X59PUZam2qbAfskx2gQr.jpg",
+       "grandparentGuid": "plex://show/5e1622d34f2292003e91314a",
+       "grandparentKey": "/library/metadata/5e1622d34f2292003e91314a",
+       "grandparentRatingKey": "5e1622d34f2292003e91314a",
+       "grandparentSlug": "severance",
+       "grandparentTheme": "https://tvthemes.plexapp.com/5e1622d34f2292003e91314a.mp3?verify=1797811200-VHx4G7YB4n5sTYt1gWh2XoHLpt_IMsgtRmjxysNXUG4",
+       "grandparentThumb": "https://image.tmdb.org/t/p/original/pPHpeI2X1qEd1CS1SeyrdhZ4qnT.jpg",
+       "grandparentTitle": "Severance",
+       "grandparentType": "show",
+       "imdbRatingCount": 17051,
+       "index": 8,
+       "lastViewedAt": 1760989731,
+       "originallyAvailableAt": "2022-03-31",
+       "parentArt": "https://metadata-static.plex.tv/3/gracenote/3fddbaa1e286db87b0b722753c174f73.jpg",
+       "parentGuid": "plex://season/5e1622d34f2292003e91314e",
+       "parentIndex": 1,
+       "parentKey": "/library/metadata/5e1622d34f2292003e91314e",
+       "parentRatingKey": "5e1622d34f2292003e91314e",
+       "parentThumb": "https://image.tmdb.org/t/p/original/lFf6LLrQjYldcZItzOkGmMMigP7.jpg",
+       "parentTitle": "Season 1",
+       "parentType": "season",
+       "publicPagesURL": "https://watch.plex.tv/show/severance/season/1/episode/8",
+       "thumb": "https://image.tmdb.org/t/p/original/8Gv9ELume0jo7gz7R2h4tPmVLsD.jpg",
+       "title": "What's for Dinner?",
+       "viewCount": 1,
+       "viewOffset": 0,
+       "viewState": "complete",
+       "year": 2022,
+       "Guid": [
+        {
+         "id": "imdb://tt13424096"
+        },
+        {
+         "id": "tmdb://3396435"
+        },
+        {
+         "id": "tvdb://8891228"
+        }
+       ],
+       "Rating": [
+        {
+         "image": "imdb://image.rating",
+         "type": "audience",
+         "value": 8.9
+        },
+        {
+         "image": "themoviedb://image.rating",
+         "type": "audience",
+         "value": 8.8
+        }
+       ],
+       "Summary": [
+        {
+         "size": 100,
+         "tag": "The team prepares a plan. Mark attends Devon and Ricken’s party.",
+         "type": "default"
+        }
+       ]
+      },
+      {
+       "guid": "plex://episode/61bca2111ebce73e8819233b",
+       "key": "/library/metadata/61bca2111ebce73e8819233b",
+       "ratingKey": "61bca2111ebce73e8819233b",
+       "summary": "The team discovers troubling revelations.",
+       "type": "episode",
+       "addedAt": 1649289600,
+       "audienceRating": 9.7,
+       "audienceRatingImage": "imdb://image.rating",
+       "contentRating": "TV-MA",
+       "duration": 2640000,
+       "grandparentArt": "https://image.tmdb.org/t/p/original/ixgFmf1X59PUZam2qbAfskx2gQr.jpg",
+       "grandparentGuid": "plex://show/5e1622d34f2292003e91314a",
+       "grandparentKey": "/library/metadata/5e1622d34f2292003e91314a",
+       "grandparentRatingKey": "5e1622d34f2292003e91314a",
+       "grandparentSlug": "severance",
+       "grandparentTheme": "https://tvthemes.plexapp.com/5e1622d34f2292003e91314a.mp3?verify=1797811200-VHx4G7YB4n5sTYt1gWh2XoHLpt_IMsgtRmjxysNXUG4",
+       "grandparentThumb": "https://image.tmdb.org/t/p/original/pPHpeI2X1qEd1CS1SeyrdhZ4qnT.jpg",
+       "grandparentTitle": "Severance",
+       "grandparentType": "show",
+       "imdbRatingCount": 37170,
+       "index": 9,
+       "lastViewedAt": 1760992263,
+       "originallyAvailableAt": "2022-04-07",
+       "parentArt": "https://metadata-static.plex.tv/3/gracenote/3fddbaa1e286db87b0b722753c174f73.jpg",
+       "parentGuid": "plex://season/5e1622d34f2292003e91314e",
+       "parentIndex": 1,
+       "parentKey": "/library/metadata/5e1622d34f2292003e91314e",
+       "parentRatingKey": "5e1622d34f2292003e91314e",
+       "parentThumb": "https://image.tmdb.org/t/p/original/lFf6LLrQjYldcZItzOkGmMMigP7.jpg",
+       "parentTitle": "Season 1",
+       "parentType": "season",
+       "publicPagesURL": "https://watch.plex.tv/show/severance/season/1/episode/9",
+       "thumb": "https://image.tmdb.org/t/p/original/dzx8D2B0ELncXuCNwtPCags43Q.jpg",
+       "title": "The We We Are",
+       "viewCount": 1,
+       "viewOffset": 0,
+       "viewState": "complete",
+       "year": 2022,
+       "Guid": [
+        {
+         "id": "imdb://tt13424098"
+        },
+        {
+         "id": "tmdb://3396436"
+        },
+        {
+         "id": "tvdb://8891229"
+        }
+       ],
+       "Rating": [
+        {
+         "image": "imdb://image.rating",
+         "type": "audience",
+         "value": 9.7
+        },
+        {
+         "image": "themoviedb://image.rating",
+         "type": "audience",
+         "value": 9.3
+        }
+       ],
+       "Summary": [
+        {
+         "size": 100,
+         "tag": "The team discovers troubling revelations.",
+         "type": "default"
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "season2_children": {
+   "method": "GET",
+   "url": "https://metadata.provider.plex.tv/library/metadata/63724a10ddefbb047bd77169/children?includeUserState=1&X-Plex-Container-Size=200&X-Plex-Container-Start=0&X-Plex-Token=TOKEN",
+   "status": 200,
+   "body": {
+    "MediaContainer": {
+     "librarySectionID": "home",
+     "librarySectionTitle": "Metadata",
+     "offset": 0,
+     "totalSize": 10,
+     "identifier": "tv.plex.provider.metadata",
+     "size": 10,
+     "Metadata": [
+      {
+       "guid": "plex://episode/669013e833d03eeac35f5d15",
+       "key": "/library/metadata/669013e833d03eeac35f5d15",
+       "ratingKey": "669013e833d03eeac35f5d15",
+       "summary": "Mark returns to work under different circumstances. Secrets from the Outie world come to light.",
+       "type": "episode",
+       "addedAt": 1736985600,
+       "audienceRating": 8,
+       "audienceRatingImage": "imdb://image.rating",
+       "contentRating": "TV-MA",
+       "duration": 3240000,
+       "grandparentArt": "https://image.tmdb.org/t/p/original/ixgFmf1X59PUZam2qbAfskx2gQr.jpg",
+       "grandparentGuid": "plex://show/5e1622d34f2292003e91314a",
+       "grandparentKey": "/library/metadata/5e1622d34f2292003e91314a",
+       "grandparentRatingKey": "5e1622d34f2292003e91314a",
+       "grandparentSlug": "severance",
+       "grandparentTheme": "https://tvthemes.plexapp.com/5e1622d34f2292003e91314a.mp3?verify=1797811200-VHx4G7YB4n5sTYt1gWh2XoHLpt_IMsgtRmjxysNXUG4",
+       "grandparentThumb": "https://image.tmdb.org/t/p/original/pPHpeI2X1qEd1CS1SeyrdhZ4qnT.jpg",
+       "grandparentTitle": "Severance",
+       "grandparentType": "show",
+       "imdbRatingCount": 16416,
+       "index": 1,
+       "lastViewedAt": 1761000324,
+       "originallyAvailableAt": "2025-01-16",
+       "parentArt": "https://metadata-static.plex.tv/2/gracenote/2b0b3e73cba53ddc4a276ab95a2ff2a8.jpg",
+       "parentGuid": "plex://season/63724a10ddefbb047bd77169",
+       "parentIndex": 2,
+       "parentKey": "/library/metadata/63724a10ddefbb047bd77169",
+       "parentRatingKey": "63724a10ddefbb047bd77169",
+       "parentThumb": "https://image.tmdb.org/t/p/original/Rb7sga832Cyqvafd7CqOzbwdK4.jpg",
+       "parentTitle": "Season 2",
+       "parentType": "season",
+       "publicPagesURL": "https://watch.plex.tv/show/severance/season/2/episode/1",
+       "thumb": "https://image.tmdb.org/t/p/original/a97vNY8Knu45FLQib0uQZ2VReLy.jpg",
+       "title": "Hello, Ms. Cobel",
+       "viewCount": 1,
+       "viewOffset": 0,
+       "viewState": "complete",
+       "year": 2025,
+       "Guid": [
+        {
+         "id": "imdb://tt15180436"
+        },
+        {
+         "id": "tmdb://5469028"
+        },
+        {
+         "id": "tvdb://10586352"
+        }
+       ],
+       "Rating": [
+        {
+         "image": "imdb://image.rating",
+         "type": "audience",
+         "value": 8
+        },
+        {
+         "image": "themoviedb://image.rating",
+         "type": "audience",
+         "value": 8
+        }
+       ],
+       "Summary": [
+        {
+         "size": 100,
+         "tag": "Mark returns to work under different circumstances. Secrets from the Outie world come to light.",
+         "type": "default"
+        }
+       ]
+      },
+      {
+       "guid": "plex://episode/669013e833d03eeac35f5d09",
+       "key": "/library/metadata/669013e833d03eeac35f5d09",
+       "ratingKey": "669013e833d03eeac35f5d09",
+       "summary": "Mark contemplates the meaning of a message.",
+       "type": "episode",
+       "addedAt": 1737590400,
+       "audienceRating": 8.2,
+       "audienceRatingImage": "imdb://image.rating",
+       "contentRating": "TV-MA",
+       "duration": 2940000,
+       "grandparentArt": "https://image.tmdb.org/t/p/original/ixgFmf1X59PUZam2qbAfskx2gQr.jpg",
+       "grandparentGuid": "plex://show/5e1622d34f2292003e91314a",
+       "grandparentKey": "/library/metadata/5e1622d34f2292003e91314a",
+       "grandparentRatingKey": "5e1622d34f2292003e91314a",
+       "grandparentSlug": "severance",
+       "grandparentTheme": "https://tvthemes.plexapp.com/5e1622d34f2292003e91314a.mp3?verify=1797811200-VHx4G7YB4n5sTYt1gWh2XoHLpt_IMsgtRmjxysNXUG4",
+       "grandparentThumb": "https://image.tmdb.org/t/p/original/pPHpeI2X1qEd1CS1SeyrdhZ4qnT.jpg",
+       "grandparentTitle": "Severance",
+       "grandparentType": "show",
+       "imdbRatingCount": 14720,
+       "index": 2,
+       "lastViewedAt": 1761003016,
+       "originallyAvailableAt": "2025-01-23",
+       "parentArt": "https://metadata-static.plex.tv/2/gracenote/2b0b3e73cba53ddc4a276ab95a2ff2a8.jpg",
+       "parentGuid": "plex://season/63724a10ddefbb047bd77169",
+       "parentIndex": 2,
+       "parentKey": "/library/metadata/63724a10ddefbb047bd77169",
+       "parentRatingKey": "63724a10ddefbb047bd77169",
+       "parentThumb": "https://image.tmdb.org/t/p/original/Rb7sga832Cyqvafd7CqOzbwdK4.jpg",
+       "parentTitle": "Season 2",
+       "parentType": "season",
+       "publicPagesURL": "https://watch.plex.tv/show/severance/season/2/episode/2",
+       "thumb": "https://image.tmdb.org/t/p/original/wjlSkqMoLngSO6fv2Ajt2CIeCSi.jpg",
+       "title": "Goodbye, Mrs. Selvig",
+       "viewCount": 1,
+       "viewOffset": 0,
+       "viewState": "complete",
+       "year": 2025,
+       "Guid": [
+        {
+         "id": "imdb://tt15237910"
+        },
+        {
+         "id": "tmdb://5469115"
+        },
+        {
+         "id": "tvdb://10592759"
+        }
+       ],
+       "Rating": [
+        {
+         "image": "imdb://image.rating",
+         "type": "audience",
+         "value": 8.2
+        },
+        {
+         "image": "themoviedb://image.rating",
+         "type": "audience",
+         "value": 7.9
+        }
+       ],
+       "Summary": [
+        {
+         "size": 100,
+         "tag": "Mark contemplates the meaning of a message.",
+         "type": "default"
+        }
+       ]
+      },
+      {
+       "guid": "plex://episode/669013e733d03eeac35f5cfd",
+       "key": "/library/metadata/669013e733d03eeac35f5cfd",
+       "ratingKey": "669013e733d03eeac35f5cfd",
+       "summary": "Mark, Helly, Irving, and Dylan search for answers.",
+       "type": "episode",
+       "addedAt": 1738195200,
+       "audienceRating": 8.5,
+       "audienceRatingImage": "imdb://image.rating",
+       "contentRating": "TV-MA",
+       "duration": 3420000,
+       "grandparentArt": "https://image.tmdb.org/t/p/original/ixgFmf1X59PUZam2qbAfskx2gQr.jpg",
+       "grandparentGuid": "plex://show/5e1622d34f2292003e91314a",
+       "grandparentKey": "/library/metadata/5e1622d34f2292003e91314a",
+       "grandparentRatingKey": "5e1622d34f2292003e91314a",
+       "grandparentSlug": "severance",
+       "grandparentTheme": "https://tvthemes.plexapp.com/5e1622d34f2292003e91314a.mp3?verify=1797811200-VHx4G7YB4n5sTYt1gWh2XoHLpt_IMsgtRmjxysNXUG4",
+       "grandparentThumb": "https://image.tmdb.org/t/p/original/pPHpeI2X1qEd1CS1SeyrdhZ4qnT.jpg",
+       "grandparentTitle": "Severance",
+       "grandparentType": "show",
+       "imdbRatingCount": 15195,
+       "index": 3,
+       "lastViewedAt": 1761057578,
+       "originallyAvailableAt": "2025-01-30",
+       "parentArt": "https://metadata-static.plex.tv/2/gracenote/2b0b3e73cba53ddc4a276ab95a2ff2a8.jpg",
+       "parentGuid": "plex://season/63724a10ddefbb047bd77169",
+       "parentIndex": 2,
+       "parentKey": "/library/metadata/63724a10ddefbb047bd77169",
+       "parentRatingKey": "63724a10ddefbb047bd77169",
+       "parentThumb": "https://image.tmdb.org/t/p/original/Rb7sga832Cyqvafd7CqOzbwdK4.jpg",
+       "parentTitle": "Season 2",
+       "parentType": "season",
+       "publicPagesURL": "https://watch.plex.tv/show/severance/season/2/episode/3",
+       "thumb": "https://image.tmdb.org/t/p/original/j4AUAq1XJOBmfXsLphZzsCz6pZs.jpg",
+       "title": "Who Is Alive?",
+       "viewCount": 1,
+       "viewOffset": 0,
+       "viewState": "complete",
+       "year": 2025,
+       "Guid": [
+        {
+         "id": "imdb://tt15241840"
+        },
+        {
+         "id": "tmdb://5469117"
+        },
+        {
+         "id": "tvdb://10592760"
+        }
+       ],
+       "Rating": [
+        {
+         "image": "imdb://image.rating",
+         "type": "audience",
+         "value": 8.5
+        },
+        {
+         "image": "themoviedb://image.rating",
+         "type": "audience",
+         "value": 8.1
+        }
+       ],
+       "Summary": [
+        {
+         "size": 100,
+         "tag": "Mark, Helly, Irving, and Dylan search for answers.",
+         "type": "default"
+        }
+       ]
+      },
+      {
+       "guid": "plex://episode/669013e733d03eeac35f5cf1",
+       "key": "/library/metadata/669013e733d03eeac35f5cf1",
+       "ratingKey": "669013e733d03eeac35f5cf1",
+       "summary": "The team participates in a group activity.",
+       "type": "episode",
+       "addedAt": 1738800000,
+       "audienceRating": 8.9,
+       "audienceRatingImage": "imdb://image.rating",
+       "contentRating": "TV-MA",
+       "duration": 3240000,
+       "grandparentArt": "https://image.tmdb.org/t/p/original/ixgFmf1X59PUZam2qbAfskx2gQr.jpg",
+       "grandparentGuid": "plex://show/5e1622d34f2292003e91314a",
+       "grandparentKey": "/library/metadata/5e1622d34f2292003e91314a",
+       "grandparentRatingKey": "5e1622d34f2292003e91314a",
+       "grandparentSlug": "severance",
+       "grandparentTheme": "https://tvthemes.plexapp.com/5e1622d34f2292003e91314a.mp3?verify=1797811200-VHx4G7YB4n5sTYt1gWh2XoHLpt_IMsgtRmjxysNXUG4",
+       "grandparentThumb": "https://image.tmdb.org/t/p/original/pPHpeI2X1qEd1CS1SeyrdhZ4qnT.jpg",
+       "grandparentTitle": "Severance",
+       "grandparentType": "show",
+       "imdbRatingCount": 21025,
+       "index": 4,
+       "lastViewedAt": 1761062176,
+       "originallyAvailableAt": "2025-02-06",
+       "parentArt": "https://metadata-static.plex.tv/2/gracenote/2b0b3e73cba53ddc4a276ab95a2ff2a8.jpg",
+       "parentGuid": "plex://season/63724a10ddefbb047bd77169",
+       "parentIndex": 2,
+       "parentKey": "/library/metadata/63724a10ddefbb047bd77169",
+       "parentRatingKey": "63724a10ddefbb047bd77169",
+       "parentThumb": "https://image.tmdb.org/t/p/original/Rb7sga832Cyqvafd7CqOzbwdK4.jpg",
+       "parentTitle": "Season 2",
+       "parentType": "season",
+       "publicPagesURL": "https://watch.plex.tv/show/severance/season/2/episode/4",
+       "thumb": "https://image.tmdb.org/t/p/original/mioOOhTaShLd1MPKsmfirbe9AwI.jpg",
+       "title": "Woe's Hollow",
+       "viewCount": 1,
+       "viewOffset": 0,
+       "viewState": "complete",
+       "year": 2025,
+       "Guid": [
+        {
+         "id": "imdb://tt15241844"
+        },
+        {
+         "id": "tmdb://5469118"
+        },
+        {
+         "id": "tvdb://10592761"
+        }
+       ],
+       "Rating": [
+        {
+         "image": "imdb://image.rating",
+         "type": "audience",
+         "value": 8.9
+        },
+        {
+         "image": "themoviedb://image.rating",
+         "type": "audience",
+         "value": 8.1
+        }
+       ],
+       "Summary": [
+        {
+         "size": 100,
+         "tag": "The team participates in a group activity.",
+         "type": "default"
+        }
+       ]
+      },
+      {
+       "guid": "plex://episode/669013e733d03eeac35f5ce5",
+       "key": "/library/metadata/669013e733d03eeac35f5ce5",
+       "ratingKey": "669013e733d03eeac35f5ce5",
+       "summary": "Tensions emerge after the team suffers a loss.",
+       "type": "episode",
+       "addedAt": 1739404800,
+       "audienceRating": 8,
+       "audienceRatingImage": "imdb://image.rating",
+       "contentRating": "TV-MA",
+       "duration": 3000000,
+       "grandparentArt": "https://image.tmdb.org/t/p/original/ixgFmf1X59PUZam2qbAfskx2gQr.jpg",
+       "grandparentGuid": "plex://show/5e1622d34f2292003e91314a",
+       "grandparentKey": "/library/metadata/5e1622d34f2292003e91314a",
+       "grandparentRatingKey": "5e1622d34f2292003e91314a",
+       "grandparentSlug": "severance",
+       "grandparentTheme": "https://tvthemes.plexapp.com/5e1622d34f2292003e91314a.mp3?verify=1797811200-VHx4G7YB4n5sTYt1gWh2XoHLpt_IMsgtRmjxysNXUG4",
+       "grandparentThumb": "https://image.tmdb.org/t/p/original/pPHpeI2X1qEd1CS1SeyrdhZ4qnT.jpg",
+       "grandparentTitle": "Severance",
+       "grandparentType": "show",
+       "imdbRatingCount": 13324,
+       "index": 5,
+       "lastViewedAt": 1761065090,
+       "originallyAvailableAt": "2025-02-13",
+       "parentArt": "https://metadata-static.plex.tv/2/gracenote/2b0b3e73cba53ddc4a276ab95a2ff2a8.jpg",
+       "parentGuid": "plex://season/63724a10ddefbb047bd77169",
+       "parentIndex": 2,
+       "parentKey": "/library/metadata/63724a10ddefbb047bd77169",
+       "parentRatingKey": "63724a10ddefbb047bd77169",
+       "parentThumb": "https://image.tmdb.org/t/p/original/Rb7sga832Cyqvafd7CqOzbwdK4.jpg",
+       "parentTitle": "Season 2",
+       "parentType": "season",
+       "publicPagesURL": "https://watch.plex.tv/show/severance/season/2/episode/5",
+       "thumb": "https://image.tmdb.org/t/p/original/7Gw2DWAbhsBREKFbM2S0h5sD0tL.jpg",
+       "title": "Trojan's Horse",
+       "viewCount": 1,
+       "viewOffset": 0,
+       "viewState": "complete",
+       "year": 2025,
+       "Guid": [
+        {
+         "id": "imdb://tt15242966"
+        },
+        {
+         "id": "tmdb://5469120"
+        },
+        {
+         "id": "tvdb://10592762"
+        }
+       ],
+       "Rating": [
+        {
+         "image": "imdb://image.rating",
+         "type": "audience",
+         "value": 8
+        },
+        {
+         "image": "themoviedb://image.rating",
+         "type": "audience",
+         "value": 8.1
+        }
+       ],
+       "Summary": [
+        {
+         "size": 100,
+         "tag": "Tensions emerge after the team suffers a loss.",
+         "type": "default"
+        }
+       ]
+      },
+      {
+       "guid": "plex://episode/669013e733d03eeac35f5cd9",
+       "key": "/library/metadata/669013e733d03eeac35f5cd9",
+       "ratingKey": "669013e733d03eeac35f5cd9",
+       "summary": "Bonds are tested. Mark continues on his path of discovery.",
+       "type": "episode",
+       "addedAt": 1740009600,
+       "audienceRating": 8.3,
+       "audienceRatingImage": "imdb://image.rating",
+       "contentRating": "TV-MA",
+       "duration": 3120000,
+       "grandparentArt": "https://image.tmdb.org/t/p/original/ixgFmf1X59PUZam2qbAfskx2gQr.jpg",
+       "grandparentGuid": "plex://show/5e1622d34f2292003e91314a",
+       "grandparentKey": "/library/metadata/5e1622d34f2292003e91314a",
+       "grandparentRatingKey": "5e1622d34f2292003e91314a",
+       "grandparentSlug": "severance",
+       "grandparentTheme": "https://tvthemes.plexapp.com/5e1622d34f2292003e91314a.mp3?verify=1797811200-VHx4G7YB4n5sTYt1gWh2XoHLpt_IMsgtRmjxysNXUG4",
+       "grandparentThumb": "https://image.tmdb.org/t/p/original/pPHpeI2X1qEd1CS1SeyrdhZ4qnT.jpg",
+       "grandparentTitle": "Severance",
+       "grandparentType": "show",
+       "imdbRatingCount": 13874,
+       "index": 6,
+       "lastViewedAt": 1761069649,
+       "originallyAvailableAt": "2025-02-20",
+       "parentArt": "https://metadata-static.plex.tv/2/gracenote/2b0b3e73cba53ddc4a276ab95a2ff2a8.jpg",
+       "parentGuid": "plex://season/63724a10ddefbb047bd77169",
+       "parentIndex": 2,
+       "parentKey": "/library/metadata/63724a10ddefbb047bd77169",
+       "parentRatingKey": "63724a10ddefbb047bd77169",
+       "parentThumb": "https://image.tmdb.org/t/p/original/Rb7sga832Cyqvafd7CqOzbwdK4.jpg",
+       "parentTitle": "Season 2",
+       "parentType": "season",
+       "publicPagesURL": "https://watch.plex.tv/show/severance/season/2/episode/6",
+       "thumb": "https://image.tmdb.org/t/p/original/l9CC3onLMDBDKxs6Ie0yIWI8VmC.jpg",
+       "title": "Attila",
+       "viewCount": 1,
+       "viewOffset": 0,
+       "viewState": "complete",
+       "year": 2025,
+       "Guid": [
+        {
+         "id": "imdb://tt15242972"
+        },
+        {
+         "id": "tmdb://5469123"
+        },
+        {
+         "id": "tvdb://10592763"
+        }
+       ],
+       "Rating": [
+        {
+         "image": "imdb://image.rating",
+         "type": "audience",
+         "value": 8.3
+        },
+        {
+         "image": "themoviedb://image.rating",
+         "type": "audience",
+         "value": 8
+        }
+       ],
+       "Summary": [
+        {
+         "size": 100,
+         "tag": "Bonds are tested. Mark continues on his path of discovery.",
+         "type": "default"
+        }
+       ]
+      },
+      {
+       "guid": "plex://episode/669013e733d03eeac35f5ccd",
+       "key": "/library/metadata/669013e733d03eeac35f5ccd",
+       "ratingKey": "669013e733d03eeac35f5ccd",
+       "summary": "An old romance intersects with a deadly present threat.",
+       "type": "episode",
+       "addedAt": 1740614400,
+       "audienceRating": 9.1,
+       "audienceRatingImage": "imdb://image.rating",
+       "contentRating": "TV-MA",
+       "duration": 3180000,
+       "grandparentArt": "https://image.tmdb.org/t/p/original/ixgFmf1X59PUZam2qbAfskx2gQr.jpg",
+       "grandparentGuid": "plex://show/5e1622d34f2292003e91314a",
+       "grandparentKey": "/library/metadata/5e1622d34f2292003e91314a",
+       "grandparentRatingKey": "5e1622d34f2292003e91314a",
+       "grandparentSlug": "severance",
+       "grandparentTheme": "https://tvthemes.plexapp.com/5e1622d34f2292003e91314a.mp3?verify=1797811200-VHx4G7YB4n5sTYt1gWh2XoHLpt_IMsgtRmjxysNXUG4",
+       "grandparentThumb": "https://image.tmdb.org/t/p/original/pPHpeI2X1qEd1CS1SeyrdhZ4qnT.jpg",
+       "grandparentTitle": "Severance",
+       "grandparentType": "show",
+       "imdbRatingCount": 24933,
+       "index": 7,
+       "lastViewedAt": 1761072570,
+       "originallyAvailableAt": "2025-02-27",
+       "parentArt": "https://metadata-static.plex.tv/2/gracenote/2b0b3e73cba53ddc4a276ab95a2ff2a8.jpg",
+       "parentGuid": "plex://season/63724a10ddefbb047bd77169",
+       "parentIndex": 2,
+       "parentKey": "/library/metadata/63724a10ddefbb047bd77169",
+       "parentRatingKey": "63724a10ddefbb047bd77169",
+       "parentThumb": "https://image.tmdb.org/t/p/original/Rb7sga832Cyqvafd7CqOzbwdK4.jpg",
+       "parentTitle": "Season 2",
+       "parentType": "season",
+       "publicPagesURL": "https://watch.plex.tv/show/severance/season/2/episode/7",
+       "thumb": "https://image.tmdb.org/t/p/original/dmzBzYcEtjOYJO46p7kyRmYrHZu.jpg",
+       "title": "Chikhai Bardo",
+       "viewCount": 1,
+       "viewOffset": 0,
+       "viewState": "complete",
+       "year": 2025,
+       "Guid": [
+        {
+         "id": "imdb://tt15242980"
+        },
+        {
+         "id": "tmdb://5469128"
+        },
+        {
+         "id": "tvdb://10592764"
+        }
+       ],
+       "Rating": [
+        {
+         "image": "imdb://image.rating",
+         "type": "audience",
+         "value": 9.1
+        },
+        {
+         "image": "themoviedb://image.rating",
+         "type": "audience",
+         "value": 8.6
+        }
+       ],
+       "Summary": [
+        {
+         "size": 100,
+         "tag": "An old romance intersects with a deadly present threat.",
+         "type": "default"
+        }
+       ]
+      },
+      {
+       "guid": "plex://episode/669013e733d03eeac35f5cc1",
+       "key": "/library/metadata/669013e733d03eeac35f5cc1",
+       "ratingKey": "669013e733d03eeac35f5cc1",
+       "summary": "Discoveries are made.",
+       "type": "episode",
+       "addedAt": 1741219200,
+       "audienceRating": 6.6,
+       "audienceRatingImage": "imdb://image.rating",
+       "contentRating": "TV-MA",
+       "duration": 2460000,
+       "grandparentArt": "https://image.tmdb.org/t/p/original/ixgFmf1X59PUZam2qbAfskx2gQr.jpg",
+       "grandparentGuid": "plex://show/5e1622d34f2292003e91314a",
+       "grandparentKey": "/library/metadata/5e1622d34f2292003e91314a",
+       "grandparentRatingKey": "5e1622d34f2292003e91314a",
+       "grandparentSlug": "severance",
+       "grandparentTheme": "https://tvthemes.plexapp.com/5e1622d34f2292003e91314a.mp3?verify=1797811200-VHx4G7YB4n5sTYt1gWh2XoHLpt_IMsgtRmjxysNXUG4",
+       "grandparentThumb": "https://image.tmdb.org/t/p/original/pPHpeI2X1qEd1CS1SeyrdhZ4qnT.jpg",
+       "grandparentTitle": "Severance",
+       "grandparentType": "show",
+       "imdbRatingCount": 21061,
+       "index": 8,
+       "lastViewedAt": 1761076241,
+       "originallyAvailableAt": "2025-03-06",
+       "parentArt": "https://metadata-static.plex.tv/2/gracenote/2b0b3e73cba53ddc4a276ab95a2ff2a8.jpg",
+       "parentGuid": "plex://season/63724a10ddefbb047bd77169",
+       "parentIndex": 2,
+       "parentKey": "/library/metadata/63724a10ddefbb047bd77169",
+       "parentRatingKey": "63724a10ddefbb047bd77169",
+       "parentThumb": "https://image.tmdb.org/t/p/original/Rb7sga832Cyqvafd7CqOzbwdK4.jpg",
+       "parentTitle": "Season 2",
+       "parentType": "season",
+       "publicPagesURL": "https://watch.plex.tv/show/severance/season/2/episode/8",
+       "thumb": "https://image.tmdb.org/t/p/original/piWjCKARsSkmr9kMKHZ5ynengj3.jpg",
+       "title": "Sweet Vitriol",
+       "viewCount": 1,
+       "viewOffset": 0,
+       "viewState": "complete",
+       "year": 2025,
+       "Guid": [
+        {
+         "id": "imdb://tt15242986"
+        },
+        {
+         "id": "tmdb://5469133"
+        },
+        {
+         "id": "tvdb://10592765"
+        }
+       ],
+       "Rating": [
+        {
+         "image": "imdb://image.rating",
+         "type": "audience",
+         "value": 6.6
+        },
+        {
+         "image": "themoviedb://image.rating",
+         "type": "audience",
+         "value": 7
+        }
+       ],
+       "Summary": [
+        {
+         "size": 100,
+         "tag": "Discoveries are made.",
+         "type": "default"
+        }
+       ]
+      },
+      {
+       "guid": "plex://episode/669013e733d03eeac35f5cb5",
+       "key": "/library/metadata/669013e733d03eeac35f5cb5",
+       "ratingKey": "669013e733d03eeac35f5cb5",
+       "summary": "Mark and Devon team with an ally. Helly investigates further.",
+       "type": "episode",
+       "addedAt": 1741824000,
+       "audienceRating": 8.1,
+       "audienceRatingImage": "imdb://image.rating",
+       "contentRating": "TV-MA",
+       "duration": 2880000,
+       "grandparentArt": "https://image.tmdb.org/t/p/original/ixgFmf1X59PUZam2qbAfskx2gQr.jpg",
+       "grandparentGuid": "plex://show/5e1622d34f2292003e91314a",
+       "grandparentKey": "/library/metadata/5e1622d34f2292003e91314a",
+       "grandparentRatingKey": "5e1622d34f2292003e91314a",
+       "grandparentSlug": "severance",
+       "grandparentTheme": "https://tvthemes.plexapp.com/5e1622d34f2292003e91314a.mp3?verify=1797811200-VHx4G7YB4n5sTYt1gWh2XoHLpt_IMsgtRmjxysNXUG4",
+       "grandparentThumb": "https://image.tmdb.org/t/p/original/pPHpeI2X1qEd1CS1SeyrdhZ4qnT.jpg",
+       "grandparentTitle": "Severance",
+       "grandparentType": "show",
+       "imdbRatingCount": 13788,
+       "index": 9,
+       "lastViewedAt": 1761078841,
+       "originallyAvailableAt": "2025-03-13",
+       "parentArt": "https://metadata-static.plex.tv/2/gracenote/2b0b3e73cba53ddc4a276ab95a2ff2a8.jpg",
+       "parentGuid": "plex://season/63724a10ddefbb047bd77169",
+       "parentIndex": 2,
+       "parentKey": "/library/metadata/63724a10ddefbb047bd77169",
+       "parentRatingKey": "63724a10ddefbb047bd77169",
+       "parentThumb": "https://image.tmdb.org/t/p/original/Rb7sga832Cyqvafd7CqOzbwdK4.jpg",
+       "parentTitle": "Season 2",
+       "parentType": "season",
+       "publicPagesURL": "https://watch.plex.tv/show/severance/season/2/episode/9",
+       "thumb": "https://image.tmdb.org/t/p/original/2RJaWjY4dD5s7jpdo2aGeSLmtI3.jpg",
+       "title": "The After Hours",
+       "viewCount": 1,
+       "viewOffset": 0,
+       "viewState": "complete",
+       "year": 2025,
+       "Guid": [
+        {
+         "id": "imdb://tt15242994"
+        },
+        {
+         "id": "tmdb://5469139"
+        },
+        {
+         "id": "tvdb://10592766"
+        }
+       ],
+       "Rating": [
+        {
+         "image": "imdb://image.rating",
+         "type": "audience",
+         "value": 8.1
+        },
+        {
+         "image": "themoviedb://image.rating",
+         "type": "audience",
+         "value": 8
+        }
+       ],
+       "Summary": [
+        {
+         "size": 100,
+         "tag": "Mark and Devon team with an ally. Helly investigates further.",
+         "type": "default"
+        }
+       ]
+      },
+      {
+       "guid": "plex://episode/669013e633d03eeac35f5ca9",
+       "key": "/library/metadata/669013e633d03eeac35f5ca9",
+       "ratingKey": "669013e633d03eeac35f5ca9",
+       "summary": "Mark forms a shaky alliance in an all-or-nothing play, while the team makes a dangerous last stand.",
+       "type": "episode",
+       "addedAt": 1742428800,
+       "audienceRating": 9.4,
+       "audienceRatingImage": "imdb://image.rating",
+       "contentRating": "TV-MA",
+       "duration": 4800000,
+       "grandparentArt": "https://image.tmdb.org/t/p/original/ixgFmf1X59PUZam2qbAfskx2gQr.jpg",
+       "grandparentGuid": "plex://show/5e1622d34f2292003e91314a",
+       "grandparentKey": "/library/metadata/5e1622d34f2292003e91314a",
+       "grandparentRatingKey": "5e1622d34f2292003e91314a",
+       "grandparentSlug": "severance",
+       "grandparentTheme": "https://tvthemes.plexapp.com/5e1622d34f2292003e91314a.mp3?verify=1797811200-VHx4G7YB4n5sTYt1gWh2XoHLpt_IMsgtRmjxysNXUG4",
+       "grandparentThumb": "https://image.tmdb.org/t/p/original/pPHpeI2X1qEd1CS1SeyrdhZ4qnT.jpg",
+       "grandparentTitle": "Severance",
+       "grandparentType": "show",
+       "imdbRatingCount": 33133,
+       "index": 10,
+       "lastViewedAt": 1761083434,
+       "originallyAvailableAt": "2025-03-20",
+       "parentArt": "https://metadata-static.plex.tv/2/gracenote/2b0b3e73cba53ddc4a276ab95a2ff2a8.jpg",
+       "parentGuid": "plex://season/63724a10ddefbb047bd77169",
+       "parentIndex": 2,
+       "parentKey": "/library/metadata/63724a10ddefbb047bd77169",
+       "parentRatingKey": "63724a10ddefbb047bd77169",
+       "parentThumb": "https://image.tmdb.org/t/p/original/Rb7sga832Cyqvafd7CqOzbwdK4.jpg",
+       "parentTitle": "Season 2",
+       "parentType": "season",
+       "publicPagesURL": "https://watch.plex.tv/show/severance/season/2/episode/10",
+       "thumb": "https://image.tmdb.org/t/p/original/gXUvGwpZxrpqMRouxM7yI28lgNa.jpg",
+       "title": "Cold Harbor",
+       "viewCount": 1,
+       "viewOffset": 0,
+       "viewState": "complete",
+       "year": 2025,
+       "Guid": [
+        {
+         "id": "imdb://tt15242998"
+        },
+        {
+         "id": "tmdb://5469142"
+        },
+        {
+         "id": "tvdb://10592768"
+        }
+       ],
+       "Rating": [
+        {
+         "image": "imdb://image.rating",
+         "type": "audience",
+         "value": 9.4
+        },
+        {
+         "image": "themoviedb://image.rating",
+         "type": "audience",
+         "value": 8.6
+        }
+       ],
+       "Summary": [
+        {
+         "size": 100,
+         "tag": "Mark forms a shaky alliance in an all-or-nothing play, while the team makes a dangerous last stand.",
+         "type": "default"
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "show_bad_token": {
+   "method": "GET",
+   "url": "https://metadata.provider.plex.tv/library/metadata/5e1622d34f2292003e91314a?includeUserState=1&X-Plex-Token=BADTOKENxxxxxxxxxxxx",
+   "status": 401,
+   "body": {
+    "Error": {
+     "error": "Unauthorized",
+     "message": "Invalid token",
+     "statusCode": 401
+    }
+   }
+  },
+  "show_no_token": {
+   "method": "GET",
+   "url": "https://metadata.provider.plex.tv/library/metadata/5e1622d34f2292003e91314a?includeUserState=1&X-Plex-Token=",
+   "status": 401,
+   "body": {
+    "Error": {
+     "error": "Unauthorized",
+     "message": "You must provide a token!",
+     "statusCode": 401
+    }
+   }
+  }
+ },
+ "note": "GET responses from metadata.provider.plex.tv; cast, crew, award, image and similar-title lists removed for size"
+}

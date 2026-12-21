@@ -296,3 +296,65 @@ def test_a_healthy_account_still_loses_removed_items(account, monkeypatch):
     api.watchlist.pop(0)
     wl.update()
     assert len(wl.data) == 4
+
+
+class Household(Account):
+    """Several plex.tv accounts with their own watchlists; `unreadable` tokens answer 404."""
+
+    def __init__(self, lists):
+        super().__init__(max(k for keys in lists.values() for k in keys))
+        self.lists = {token: ['%024x' % n for n in keys] for token, keys in lists.items()}
+        self.unreadable = set()
+
+    def get(self, url, headers=None, timeout=None):
+        if '/watchlist/' in url:
+            token = parse_qs(urlsplit(url).query)['X-Plex-Token'][0]
+            if token in self.unreadable:
+                self.calls.append(('GET', url))
+                return Response(FIXTURE['metadata_watchlist'], url)
+            self.watchlist = self.lists[token]
+        return super().get(url, headers=headers, timeout=timeout)
+
+
+A, B = ['anna', 'token-a'], ['ben', 'token-b']
+HOLD = getattr(plex.watchlist, 'shared_hold', 1800)  # 30 minutes, the full reload interval
+
+
+@pytest.fixture
+def household(monkeypatch):
+    clock = [1_000_000.0]
+    monkeypatch.setattr(plex.time, 'time', lambda: clock[0])
+
+    def make(lists):
+        api = Household(lists)
+        monkeypatch.setattr(plex, 'session', api)
+        monkeypatch.setattr(plex, 'users', [A, B])
+        monkeypatch.setattr(plex, 'ui_print', lambda *a, **k: None)
+        return api, clock
+    return make
+
+
+def keys(wl):
+    return sorted(int(m.ratingKey, 16) for m in wl.data)
+
+
+def owner_names(wl, n):
+    return [u[0] for u in next(m for m in wl.data if int(m.ratingKey, 16) == n).user]
+
+
+def test_a_title_whose_details_fail_is_skipped_and_retried(household, monkeypatch):
+    api, clock = household({'token-a': [1, 2], 'token-b': [3]})
+    broken = '%024x' % 2
+    real_get = api.get
+
+    def details_fail(url, **kwargs):
+        if broken in url and '/library/metadata/' in url:
+            return Response(FIXTURE['metadata_watchlist'], url)
+        return real_get(url, **kwargs)
+    api.get = details_fail
+    monkeypatch.setattr(plex.time, 'sleep', lambda s: None)
+    wl = plex.watchlist()
+    assert keys(wl) == [1, 3]  # one bad title does not hide the rest
+    api.get = real_get
+    assert wl.update() is True
+    assert keys(wl) == [1, 2, 3]

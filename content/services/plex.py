@@ -55,6 +55,45 @@ def setEID(self):
             EID += [guid.id]
     return EID
 
+def owners(item):
+    # the accounts an item belongs to: a list of [name, token], or one [name, token]
+    user = getattr(item, 'user', None)
+    if not user:
+        return []
+    return user if isinstance(user[0], list) else [user]
+
+def preferred_token(item=None):
+    # whose watch state the details carry: the ignore service user, else the item's owner
+    if library.ignore.name in classes.ignore.active:
+        for user in users:
+            if library.ignore.user == user[0]:
+                return user[1]
+    for user in owners(item):
+        return user[1]
+    return users[0][1] if len(users) > 0 else ''
+
+# the watch state that includeUserState adds for the asking account
+user_state = ['viewCount', 'viewedLeafCount', 'lastViewedAt', 'viewOffset', 'viewState', 'userRating', 'lastRatedAt', 'skipCount']
+
+def metadata(path, preferred, attempts=3):
+    # metadata.provider details, asked with the preferred token first and then every other
+    # account's, so one dead token does not stop loading. Another account's watch state is
+    # dropped rather than passed off as the preferred one's. None when nothing answered.
+    tokens = [preferred] + [user[1] for user in users if user[1] != preferred]
+    for attempt in range(attempts):
+        if attempt > 0:
+            time.sleep(1)
+        for token in tokens:
+            response = get('https://metadata.provider.plex.tv/library/metadata/' + path + ('&' if '?' in path else '?') + 'X-Plex-Token=' + token)
+            if hasattr(response, 'MediaContainer'):
+                if token != preferred:
+                    for item in getattr(response.MediaContainer, 'Metadata', []):
+                        for key in user_state:
+                            if hasattr(item, key):
+                                delattr(item, key)
+                return response
+    return None
+
 def read_watchlist(user):
     # discover serves 20 items by default and refuses pages above 100, so read every page.
     # Also says whether every page came back, so a failed read never empties the list.
@@ -76,6 +115,17 @@ def read_watchlist(user):
         entries += page
     return entries, True
 
+def load(entry):
+    # the details of a watchlist entry, or None (and a message) when they cannot be loaded
+    try:
+        if entry.type == 'show':
+            return show(entry)
+        if entry.type == 'movie':
+            return movie(entry)
+    except Exception as e:
+        ui_print('[plex error]: could not load "' + str(getattr(entry, 'title', '')) + '": ' + str(e))
+    return None
+
 class watchlist(classes.watchlist):
     autoremove = "movie"
 
@@ -91,10 +141,9 @@ class watchlist(classes.watchlist):
                 for entry in entries:
                     entry.user = [user]
                     if not entry in self.data:
-                        if entry.type == 'show':
-                            self.data += [show(entry)]
-                        if entry.type == 'movie':
-                            self.data += [movie(entry)]
+                        added = load(entry)
+                        if added is not None:
+                            self.data += [added]
                     else:
                         element = next(x for x in self.data if x == entry)
                         if not user in element.user:
@@ -159,12 +208,12 @@ class watchlist(classes.watchlist):
                 for entry in entries:
                     entry.user = [user]
                     if not entry in self.data:
+                        added = load(entry)
+                        if added is None:
+                            continue
                         ui_print('[plex] item: "' + entry.title + '" found in ' + user[0] + '`s watchlist')
                         update = True
-                        if entry.type == 'show':
-                            self.data += [show(entry)]
-                        if entry.type == 'movie':
-                            self.data += [movie(entry)]
+                        self.data += [added]
                     else:
                         element = next(x for x in self.data if x == entry)
                         if not user in element.user:
@@ -193,32 +242,28 @@ class season(classes.media):
         self.__dict__.update(other.__dict__)
         self.EID = setEID(self)
         self.Episodes = []
-        token = users[0][1]
-        if library.ignore.name in classes.ignore.active:
-            for user in users:
-                if library.ignore.user == user[0]:
-                    token = user[1]
+        token = preferred_token(self)
         viewCount = 0
+        self.viewedLeafCount = 0
+        self.duration = 0
         while len(self.Episodes) < self.leafCount:
-            url = 'https://metadata.provider.plex.tv/library/metadata/' + self.ratingKey + '/children?includeUserState=1&X-Plex-Container-Size=200&X-Plex-Container-Start=' + str(len(self.Episodes)) + '&X-Plex-Token=' + token
-            response = get(url)
-            if not response == None:
-                if hasattr(response, 'MediaContainer'):
-                    self.duration = 0
-                    if hasattr(response.MediaContainer, 'Metadata'):
-                        for episode_ in response.MediaContainer.Metadata:
-                            episode_.grandparentYear = self.parentYear
-                            episode_.grandparentEID = self.parentEID
-                            episode_.parentEID = self.EID
-                            viewCount += 1 if hasattr(episode_, "viewCount") and episode_.viewCount > 0 else 0
-                            if hasattr(self,"user"):
-                                episode_.user = self.user
-                            self.Episodes += [episode(episode_)]
-                            self.duration += episode_.duration if hasattr(episode_,"duration") else 0
-                    self.leafCount = response.MediaContainer.totalSize
-                    self.viewedLeafCount = viewCount
-            else:
-                time.sleep(1)
+            response = metadata(self.ratingKey + '/children?includeUserState=1&X-Plex-Container-Size=200&X-Plex-Container-Start=' + str(len(self.Episodes)), token)
+            if response is None:
+                raise Exception('could not load the episodes of ' + str(getattr(self, 'parentTitle', '')) + ' season ' + str(getattr(self, 'index', '')))
+            page = getattr(response.MediaContainer, 'Metadata', [])
+            for episode_ in page:
+                episode_.grandparentYear = self.parentYear
+                episode_.grandparentEID = self.parentEID
+                episode_.parentEID = self.EID
+                viewCount += 1 if hasattr(episode_, "viewCount") and episode_.viewCount > 0 else 0
+                if hasattr(self,"user"):
+                    episode_.user = self.user
+                self.Episodes += [episode(episode_)]
+                self.duration += episode_.duration if hasattr(episode_,"duration") else 0
+            self.leafCount = response.MediaContainer.totalSize
+            self.viewedLeafCount = viewCount
+            if len(page) == 0:
+                break
 
 class episode(classes.media):
     def __init__(self, other):
@@ -232,61 +277,43 @@ class show(classes.media):
         if not isinstance(ratingKey, str):
             self.__dict__.update(ratingKey.__dict__)
             ratingKey = ratingKey.ratingKey
-            if isinstance(self.user[0], list):
-                token = self.user[0][1]
-            else:
-                token = self.user[1]
-        else:
-            if ratingKey.startswith('plex://'):
-                ratingKey = ratingKey.split('/')[-1]
-            token = users[0][1]
-        if library.ignore.name in classes.ignore.active:
-            for user in users:
-                if library.ignore.user == user[0]:
-                    token = user[1]
-        success = False
-        while not success:
-            url = 'https://metadata.provider.plex.tv/library/metadata/' + ratingKey + '?includeUserState=1&X-Plex-Token=' + token
-            response = get(url)
-            if not response == None:
-                self.__dict__.update(response.MediaContainer.Metadata[0].__dict__)
-                self.EID = setEID(self)
-                self.Seasons = []
-                url = 'https://metadata.provider.plex.tv/library/metadata/' + ratingKey + '/children?includeUserState=1&X-Plex-Container-Size=200&X-Plex-Container-Start=0&X-Plex-Token=' + token
-                response = get(url)
-                if not response == None:
-                    if hasattr(response, 'MediaContainer'):
-                        if hasattr(response.MediaContainer, 'Metadata'):
-                            for Season in response.MediaContainer.Metadata[:]:
-                                if Season.index == 0:
-                                    response.MediaContainer.Metadata.remove(Season)
-                            results = [None] * len(response.MediaContainer.Metadata)
-                            threads = []
-                            # start thread for each season
-                            for index, Season in enumerate(response.MediaContainer.Metadata):
-                                Season.parentYear = self.year
-                                Season.parentEID = self.EID
-                                if hasattr(self,"user"):
-                                    Season.user = self.user
-                                t = Thread(target=multi_init, args=(season, Season, results, index))
-                                threads.append(t)
-                                t.start()
-                            # wait for the threads to complete
-                            for t in threads:
-                                t.join()
-                            self.Seasons = results
-                            self.leafCount = 0
-                            self.viewedLeafCount = 0
-                            self.duration = 0
-                            for season_ in self.Seasons:
-                                self.leafCount += season_.leafCount
-                                self.viewedLeafCount += season_.viewedLeafCount
-                                self.duration += season_.duration if hasattr(season_,"duration") else 0
-                    success = True
-                else:
-                    time.sleep(1)
-            else:
-                time.sleep(1)
+        elif ratingKey.startswith('plex://'):
+            ratingKey = ratingKey.split('/')[-1]
+        token = preferred_token(self)
+        response = metadata(ratingKey + '?includeUserState=1', token)
+        if response is None:
+            raise Exception('could not load the details of show ' + ratingKey)
+        self.__dict__.update(response.MediaContainer.Metadata[0].__dict__)
+        self.EID = setEID(self)
+        self.Seasons = []
+        response = metadata(ratingKey + '/children?includeUserState=1&X-Plex-Container-Size=200&X-Plex-Container-Start=0', token)
+        if response is None:
+            raise Exception('could not load the seasons of ' + str(getattr(self, 'title', ratingKey)))
+        seasons = [Season for Season in getattr(response.MediaContainer, 'Metadata', []) if Season.index != 0]
+        results = [None] * len(seasons)
+        threads = []
+        # start thread for each season
+        for index, Season in enumerate(seasons):
+            Season.parentYear = self.year
+            Season.parentEID = self.EID
+            if hasattr(self,"user"):
+                Season.user = self.user
+            t = Thread(target=multi_init, args=(season, Season, results, index))
+            threads.append(t)
+            t.start()
+        # wait for the threads to complete
+        for t in threads:
+            t.join()
+        if None in results:
+            raise Exception('could not load every season of ' + str(getattr(self, 'title', ratingKey)))
+        self.Seasons = results
+        self.leafCount = 0
+        self.viewedLeafCount = 0
+        self.duration = 0
+        for season_ in self.Seasons:
+            self.leafCount += season_.leafCount
+            self.viewedLeafCount += season_.viewedLeafCount
+            self.duration += season_.duration if hasattr(season_,"duration") else 0
         if not hasattr(self,"watchlistedAt"):
             if hasattr(self,"addedAt"):
                 self.watchlistedAt = self.addedAt
@@ -296,18 +323,14 @@ class show(classes.media):
 class movie(classes.media):
     def __init__(self, ratingKey):
         self.watchlist = watchlist
-        token = users[0][1]
-        if library.ignore.name in classes.ignore.active:
-            for user in users:
-                if library.ignore.user == user[0]:
-                    token = user[1]
         if not isinstance(ratingKey, str):
             self.__dict__.update(ratingKey.__dict__)
             ratingKey = ratingKey.ratingKey
         elif ratingKey.startswith('plex://'):
             ratingKey = ratingKey.split('/')[-1]
-        url = 'https://metadata.provider.plex.tv/library/metadata/' + ratingKey + '?includeUserState=1&X-Plex-Token=' + token
-        response = get(url)
+        response = metadata(ratingKey + '?includeUserState=1', preferred_token(self))
+        if response is None:
+            raise Exception('could not load the details of movie ' + ratingKey)
         self.__dict__.update(response.MediaContainer.Metadata[0].__dict__)
         self.EID = setEID(self)
         if not hasattr(self,"watchlistedAt"):
