@@ -104,3 +104,13 @@ def test_a_torrent_file_becomes_a_magnet(api, monkeypatch):
 def test_an_unrelated_title_is_not_resolved(api):
     assert prowlarr.scrape('Sintel', 'Big.Buck.Bunny') == []
     assert api.fetched == []
+
+
+def test_the_download_url_is_tried_when_the_magnet_proxy_fails(api, monkeypatch):
+    failed = next(a for a in FIXTURE['resolved'].values() if a['status'] == 500)
+    row = next(r for r in FIXTURE['search'] if r.get('magnetUrl') and FIXTURE['resolved'].get(r.get('downloadUrl'), {}).get('body_b64'))
+    monkeypatch.setitem(FIXTURE, 'search', [row])
+    monkeypatch.setitem(FIXTURE['resolved'], row['magnetUrl'], failed)
+    found = prowlarr.scrape('Sintel', 'Sintel')
+    assert api.fetched == [row['magnetUrl'], row['downloadUrl']]
+    assert [r.hash.lower() for r in found] == [row['infoHash'].lower()]

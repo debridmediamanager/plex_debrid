@@ -2,6 +2,7 @@
 from base import *
 from ui.ui_print import *
 import releases
+from concurrent.futures import ThreadPoolExecutor
 
 base_url = "http://127.0.0.1:9696"
 api_key = ""
@@ -46,44 +47,39 @@ def scrape(query, altquery):
                 if not (regex.match(r'(' + altquery.replace('.', r'\.').replace(r"\.*", ".*") + ')', result.title,regex.I) and getattr(result, 'protocol', None) == 'torrent'):
                     continue
                 magnet_url = getattr(result, 'magnetUrl', None)
-                download_url = getattr(result, 'downloadUrl', None)
                 if isinstance(magnet_url, str) and magnet_url.lower().startswith('magnet:'):
                     scraped_releases += [make_release(result, magnet_url)]
+                    continue
                 # prowlarr puts its own http download proxy in magnetUrl, which redirects to the magnet
-                elif isinstance(magnet_url, str) and magnet_url.lower().startswith(('http://', 'https://')):
-                    to_resolve += [(result, magnet_url)]
-                elif isinstance(download_url, str) and download_url.lower().startswith(('http://', 'https://')):
-                    to_resolve += [(result, download_url)]
-            # Multiprocess resolving of the remaining releases
-            results = [None] * len(to_resolve)
-            threads = []
-            for index, item in enumerate(to_resolve):
-                t = Thread(target=multi_init, args=(resolve, item, results, index))
-                threads.append(t)
-                t.start()
-            for t in threads:
-                t.join()
-            for result in results:
-                if result:
+                urls = []
+                for url in [magnet_url, getattr(result, 'downloadUrl', None)]:
+                    if isinstance(url, str) and url.lower().startswith(('http://', 'https://')) and not url in urls:
+                        urls += [url]
+                if urls:
+                    to_resolve += [(result, urls)]
+            # resolve the remaining releases, a few at a time
+            with ThreadPoolExecutor(max_workers=10) as pool:
+                for result in pool.map(resolve, to_resolve):
                     scraped_releases += result
     return scraped_releases
 
 def resolve(item):
-    result, url = item
-    try:
-        link = session.get(url, allow_redirects=False, timeout=15)
-        location = link.headers.get('Location', '')
-        # a proxy can hand off to the indexer's own download link first
-        if location.lower().startswith(('http://', 'https://')):
-            link = session.get(location, allow_redirects=False, timeout=15)
+    result, urls = item
+    for url in urls:
+        try:
+            link = session.get(url, allow_redirects=False, timeout=15)
             location = link.headers.get('Location', '')
-        if location.lower().startswith('magnet:'):
-            return [make_release(result, location)]
-        if 'application/x-bittorrent' in link.headers.get('Content-Type', '').lower():
-            return [make_release(result, releases.torrent2magnet(link.content))]
-        ui_print('[prowlarr] error: resolver couldnt get magnet/torrent for release: ' + result.title + ' (http ' + str(link.status_code) + ')', ui_settings.debug)
-    except:
-        ui_print("[prowlarr] error: resolver couldnt get magnet/torrent for release: " + result.title,ui_settings.debug)
+            # a proxy can hand off to the indexer's own download link first
+            if location.lower().startswith(('http://', 'https://')):
+                link = session.get(location, allow_redirects=False, timeout=15)
+                location = link.headers.get('Location', '')
+            if location.lower().startswith('magnet:'):
+                return [make_release(result, location)]
+            if 'application/x-bittorrent' in link.headers.get('Content-Type', '').lower():
+                return [make_release(result, releases.torrent2magnet(link.content))]
+        except:
+            pass
+    ui_print("[prowlarr] error: resolver couldnt get magnet/torrent for release: " + result.title,ui_settings.debug)
     return []
 
 # Multiprocessing watchlist method
