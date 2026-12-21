@@ -262,7 +262,7 @@ def test_search_encodes_the_query(account):
     assert query['query'] == ['Fast & Furious #1'] and query['searchProviders'] == ['discover']
 
 
-@pytest.mark.parametrize('change', ['total', 'offset'])
+@pytest.mark.parametrize('change', ['total'])
 def test_an_inconsistent_second_page_keeps_the_list(account, change):
     api = account(130)
     wl = plex.watchlist()

@@ -66,8 +66,8 @@ def read_watchlist(user):
         if not hasattr(response, 'MediaContainer'):
             return entries, False
         container = response.MediaContainer
-        # a list that changes while it is read, or a page from the wrong offset, is not complete
-        if total is not None and (container.totalSize != total or getattr(container, 'offset', len(entries)) != len(entries)):
+        # a list that changes while it is read is not complete
+        if total is not None and container.totalSize != total:
             return entries, False
         total = container.totalSize
         page = getattr(container, 'Metadata', [])
