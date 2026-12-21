@@ -9,7 +9,7 @@ import copy
 import json
 from pathlib import Path
 from types import SimpleNamespace
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
 import ui  # first: importing debrid directly is circular
@@ -32,7 +32,8 @@ class Response:
 
 
 class API:
-    def __init__(self, flood=False, held=False, broken=False):
+    def __init__(self, flood=False, held=False, broken=False, sticky=False):
+        self.sticky = sticky  # answers the delete but keeps the torrent
         self.adds = []
         self.removed = []
         self.flood = flood
@@ -45,7 +46,8 @@ class API:
             return Response(FIXTURE['cached_endpoint'])
         if path.endswith('/seedbox/list'):
             page = copy.deepcopy(FIXTURE['list_page'])
-            page['body']['value'] = [{'id': i} for i in self.library]
+            wanted = parse_qs(urlsplit(url).query).get('ids')
+            page['body']['value'] = [{'id': i} for i in self.library if not wanted or i in wanted[0].split(',')]
             return Response(page)
         raise AssertionError(url)
 
@@ -70,7 +72,7 @@ class API:
     def delete(self, url, headers=None, **kwargs):
         torrent_id = urlsplit(url).path.split('/')[-2]
         self.removed.append(torrent_id)
-        if torrent_id in self.library:
+        if torrent_id in self.library and not self.sticky:
             self.library.remove(torrent_id)
         return Response({'status': 200, 'body': {'success': True, 'value': [torrent_id]}})
 
@@ -162,4 +164,29 @@ def test_flood_parks_every_add_for_an_hour(api):
     item = element(release(SINTEL))
     debridlink.check(item)
     assert debridlink.download(item, stream=True) is False
+    assert fake.adds == [UNCACHED]
+
+
+def test_a_probe_that_cannot_be_removed_stops_the_check(api):
+    fake = api(sticky=True)
+    item = element(release(SINTEL), release('1' * 40))
+    debridlink.check(item)
+    assert fake.adds == [SINTEL] and fake.removed == [HIT['id']]
+    assert all(r.cached == [] for r in item.Releases)
+
+
+def test_an_unknown_answer_parks_the_next_releases_too(api):
+    fake = api(broken=True)
+    assert debridlink.download(element(release(UNCACHED)), stream=True) is False
+    fake.broken = False
+    # content.classes and debrid.download call once per release
+    assert debridlink.download(element(release(SINTEL)), stream=True) is False
+    assert debridlink.download(element(release(SINTEL)), stream=False) is False
+    assert fake.adds == [UNCACHED]
+
+
+def test_a_refused_hash_is_not_sent_twice(api):
+    fake = api()
+    assert debridlink.download(element(release(UNCACHED)), stream=True) is False
+    assert debridlink.download(element(release(UNCACHED.upper(), title='Sintel.2010.other')), stream=True) is False
     assert fake.adds == [UNCACHED]

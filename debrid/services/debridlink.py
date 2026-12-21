@@ -81,12 +81,15 @@ parked_until = 0
 probed = {}
 probe_limit = 100
 
-def add(url):
+def park(seconds, reason):
     global parked_until
+    parked_until = time.time() + seconds
+    ui_print('[debridlink] error: ' + reason + ', no adds for ' + str(seconds // 60) + ' minutes')
+
+def add(url):
     response = post('https://debrid-link.fr/api/v2/seedbox/add', {'url': url, 'async': 'true'})
     if getattr(response, 'error', None) == 'floodDetected':
-        parked_until = time.time() + 3600
-        ui_print('[debridlink] error: debrid-link rate limit reached, no adds for an hour')
+        park(3600, 'debrid-link rate limit reached')
     return response
 
 def held():
@@ -103,11 +106,14 @@ def held():
             return ids
 
 def remove(torrent_id):
+    # the delete answers success for any id, so only a fresh listing shows it is gone
     headers = {'Authorization': 'Bearer ' + api_key}
     try:
         session.delete('https://debrid-link.fr/api/v2/seedbox/' + torrent_id + '/remove', headers=headers)
     except Exception as e:
         ui_print("debridlink error: could not remove probe " + torrent_id + ": " + str(e), debug=ui_settings.debug)
+    response = get('https://debrid-link.fr/api/v2/seedbox/list?ids=' + torrent_id)
+    return getattr(response, 'success', False) and len(response.value) == 0
 
 def probe(hash, ids):
     # /seedbox/cached is disabled. A bare hash is only added when debrid-link has the torrent
@@ -119,8 +125,9 @@ def probe(hash, ids):
     value = getattr(response, 'value', None)
     if not getattr(response, 'success', False) or value is None:
         return None
-    if not value.id in ids:
-        remove(value.id)
+    if not value.id in ids and not remove(value.id):
+        ui_print('[debridlink] error: could not remove the cache probe ' + value.id + ' from the account')
+        return None
     return getattr(value, 'downloadPercent', 0) >= 100
 
 def known(hash):
@@ -142,7 +149,7 @@ def download(element, stream=True, query='', force=False):
             return False
         if stream:
             # a magnet would be accepted uncached and spend a daily add and an active slot
-            if len(release.hash) != 40:
+            if len(release.hash) != 40 or known(release.hash.lower()) is False:
                 continue
             response = add(release.hash)
         else:
@@ -150,8 +157,13 @@ def download(element, stream=True, query='', force=False):
         if getattr(response, 'success', False):
             ui_print('[debridlink] adding ' + ('cached' if stream else 'uncached') + ' release: ' + release.title)
             return True
-        # only a refused torrent moves on: anything else may have been added or will fail again
+        if stream and getattr(response, 'error', None) == 'notAddTorrent':
+            probed[release.hash.lower()] = (False, time.time())
+        # only a refused torrent moves on. Anything else may have been added anyway, and the
+        # caller would go on to the next release, so stop adding for a while.
         if not getattr(response, 'error', None) in ['notAddTorrent', 'badTorrentFile']:
+            if time.time() >= parked_until:
+                park(300, 'unexpected answer to an add')
             return False
     return False
 
