@@ -206,3 +206,57 @@ def test_short_pages_do_not_loop_forever(account):
     assert len(wl.data) == 30
     wl.update()
     assert len(wl.data) == 30
+
+
+def test_update_keeps_the_list_when_a_later_page_comes_back_empty(account):
+    api = account(130)
+    wl = plex.watchlist()
+    real_get = api.get
+
+    def empty_second_page(url, **kwargs):
+        response = real_get(url, **kwargs)
+        if 'X-Plex-Container-Start=100' in url:
+            body = json.loads(response.content)
+            body['MediaContainer']['size'] = 0
+            body['MediaContainer'].pop('Metadata', None)
+            response.content = json.dumps(body).encode()
+        return response
+    api.get = empty_second_page
+    wl.update()
+    assert len(wl.data) == 130
+
+
+def test_one_unreadable_account_does_not_hide_the_others(account, monkeypatch):
+    api = account(5)
+    monkeypatch.setattr(plex, 'users', [['broken', 'bad-token'], ['tester', TOKEN]])
+    real_get = api.get
+
+    def broken_first(url, **kwargs):
+        if 'bad-token' in url and '/watchlist/' in url:
+            return Response(FIXTURE['metadata_watchlist'], url)
+        return real_get(url, **kwargs)
+    api.get = broken_first
+    wl = plex.watchlist()
+    assert len(wl.data) == 5
+    api.metadata['%024x' % 999] = movie_metadata(999)
+    api.watchlist.append('%024x' % 999)
+    assert wl.update() is True
+    assert len(wl.data) == 6
+
+
+def test_an_added_item_survives_the_next_update(account):
+    api = account(0)
+    wl = plex.watchlist()
+    api.metadata['%024x' % 7] = movie_metadata(7)
+    wl.add(plex.movie('%024x' % 7), ['tester', TOKEN])
+    assert wl.data[0].user == [['tester', TOKEN]]  # update() and remove() read it
+    assert wl.update() is False
+    assert [m.ratingKey for m in wl.data] == ['%024x' % 7]
+
+
+def test_search_encodes_the_query(account):
+    api = account(0)
+    plex.search('Fast & Furious #1')
+    url = [u for m, u in api.calls if '/library/search' in u][0]
+    query = parse_qs(urlsplit(url).query)
+    assert query['query'] == ['Fast & Furious #1'] and query['searchProviders'] == ['discover']

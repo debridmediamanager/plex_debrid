@@ -55,6 +55,23 @@ def setEID(self):
             EID += [guid.id]
     return EID
 
+def read_watchlist(user):
+    # discover serves 20 items by default and refuses pages above 100, so read every page.
+    # Also says whether every page came back, so a failed read never empties the list.
+    entries = []
+    total = 1
+    while len(entries) < total:
+        url = 'https://discover.provider.plex.tv/library/sections/watchlist/all?X-Plex-Container-Size=100&X-Plex-Container-Start=' + str(len(entries)) + '&X-Plex-Token=' + user[1]
+        response = get(url)
+        if not hasattr(response, 'MediaContainer'):
+            return entries, False
+        total = response.MediaContainer.totalSize
+        page = getattr(response.MediaContainer, 'Metadata', [])
+        if len(entries) < total and len(page) == 0:
+            return entries, False
+        entries += page
+    return entries, True
+
 class watchlist(classes.watchlist):
     autoremove = "movie"
 
@@ -64,29 +81,20 @@ class watchlist(classes.watchlist):
         self.data = []
         try:
             for user in users:
-                added = 0
-                total = 1
-                while added < total:
-                    total = 0
-                    url = 'https://discover.provider.plex.tv/library/sections/watchlist/all?X-Plex-Container-Size=100&X-Plex-Container-Start=' + str(added) + '&X-Plex-Token=' + user[1]
-                    response = get(url)
-                    if hasattr(response, 'MediaContainer'):
-                        total = response.MediaContainer.totalSize
-                        added += response.MediaContainer.size
-                        if response.MediaContainer.size == 0:
-                            break
-                        if hasattr(response.MediaContainer, 'Metadata'):
-                            for entry in response.MediaContainer.Metadata:
-                                entry.user = [user]
-                                if not entry in self.data:
-                                    if entry.type == 'show':
-                                        self.data += [show(entry)]
-                                    if entry.type == 'movie':
-                                        self.data += [movie(entry)]
-                                else:
-                                    element = next(x for x in self.data if x == entry)
-                                    if not user in element.user:
-                                        element.user += [user]
+                entries, complete = read_watchlist(user)
+                if not complete:
+                    ui_print("[plex error]: could not read the whole watchlist of " + user[0])
+                for entry in entries:
+                    entry.user = [user]
+                    if not entry in self.data:
+                        if entry.type == 'show':
+                            self.data += [show(entry)]
+                        if entry.type == 'movie':
+                            self.data += [movie(entry)]
+                    else:
+                        element = next(x for x in self.data if x == entry)
+                        if not user in element.user:
+                            element.user += [user]
             try:
                 self.data.sort(key=lambda s: s.watchlistedAt, reverse=True)
             except:
@@ -126,32 +134,24 @@ class watchlist(classes.watchlist):
                 user[1]
         response = session.put(url, data={'ratingKey': item.ratingKey})
         if item.type == 'show':
-            self.data.append(show(item.ratingKey))
+            added = show(item.ratingKey)
         elif item.type == 'movie':
-            self.data.append(movie(item.ratingKey))
+            added = movie(item.ratingKey)
+        else:
+            return
+        added.user = [user]
+        self.data.append(added)
 
     def update(self):
         update = False
         new_watchlist = []
         try:
+            every_list_read = True
             for user in users:
-                # discover serves 20 items by default and refuses pages above 100,
-                # so read every page: entries missing here are dropped below
-                entries = []
-                added = 0
-                total = 1
-                while added < total:
-                    total = 0
-                    url = 'https://discover.provider.plex.tv/library/sections/watchlist/all?X-Plex-Container-Size=100&X-Plex-Container-Start=' + str(added) + '&X-Plex-Token=' + user[1]
-                    response = get(url)
-                    if not hasattr(response, 'MediaContainer'):
-                        raise Exception('could not read the watchlist of ' + user[0])
-                    total = response.MediaContainer.totalSize
-                    added += response.MediaContainer.size
-                    if response.MediaContainer.size == 0:
-                        break
-                    if hasattr(response.MediaContainer, 'Metadata'):
-                        entries += response.MediaContainer.Metadata
+                entries, complete = read_watchlist(user)
+                if not complete:
+                    every_list_read = False
+                    ui_print("[plex error]: could not read the whole watchlist of " + user[0], debug=ui_settings.debug)
                 for entry in entries:
                     entry.user = [user]
                     if not entry in self.data:
@@ -169,8 +169,9 @@ class watchlist(classes.watchlist):
                             if library.lable.name in classes.refresh.active:
                                 library.lable(element)
                 new_watchlist += entries
+            # an unread watchlist is not an empty one: only drop items when every list was read
             for entry in self.data[:]:
-                if not entry in new_watchlist:
+                if every_list_read and not entry in new_watchlist:
                     self.data.remove(entry)
             try:
                 self.data.sort(key=lambda s: s.watchlistedAt, reverse=True)
@@ -899,7 +900,7 @@ class library(classes.library):
         return list_
 
 def search(query, library=[]):
-    query = query.replace(' ', '%20')
+    query = requests.utils.quote(query, safe='')
     url = 'https://discover.provider.plex.tv/library/search?query=' + query + '&limit=20&searchTypes=movies%2Ctv&searchProviders=discover&includeMetadata=1&X-Plex-Token=' + users[0][1]
     response = get(url)
     try:
