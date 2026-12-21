@@ -29,6 +29,7 @@ def test_magnets_from_prowlarr_keep_their_hash():
     'magnet:?xt=urn:btih:' + base64.b32encode(bytes.fromhex(SINTEL)).decode() + '&dn=Sintel',  # base32 form
     'magnet:?dn=btih:' + '1' * 40 + '&xt=urn:btih:' + SINTEL,  # only xt names the torrent
     'magnet:?xt=urn%3Abtih%3A' + SINTEL + '&dn=Sintel',  # percent-encoded
+    'magnet:?dn=a%26xt%3Durn%3Abtih%3A' + '1' * 40 + '&xt=urn:btih:' + SINTEL,  # an encoded xt inside dn
 ])
 def test_hash_is_read_from_every_magnet_form(link):
     assert release(link).hash.lower() == SINTEL
