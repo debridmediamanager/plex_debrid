@@ -173,6 +173,8 @@ def test_a_probe_that_cannot_be_removed_stops_the_check(api):
     debridlink.check(item)
     assert fake.adds == [SINTEL] and fake.removed == [HIT['id']]
     assert all(r.cached == [] for r in item.Releases)
+    debridlink.check(element(release('2' * 40)))  # the next item does not probe either
+    assert fake.adds == [SINTEL]
 
 
 def test_an_unknown_answer_parks_the_next_releases_too(api):

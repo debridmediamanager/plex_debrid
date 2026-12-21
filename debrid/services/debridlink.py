@@ -126,7 +126,7 @@ def probe(hash, ids):
     if not getattr(response, 'success', False) or value is None:
         return None
     if not value.id in ids and not remove(value.id):
-        ui_print('[debridlink] error: could not remove the cache probe ' + value.id + ' from the account')
+        park(1800, 'could not remove the cache probe ' + value.id + ' from the account')
         return None
     return getattr(value, 'downloadPercent', 0) >= 100
 
