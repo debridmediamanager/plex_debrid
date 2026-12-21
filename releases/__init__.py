@@ -13,6 +13,18 @@ def unstrike(text):
         result = result + (c if c != '\u0336' else '')
     return result
 
+def info_hash(link):
+    # the 40 hex digit info hash of a magnet, also when btih is its last parameter or base32
+    match = regex.search(r'btih:([^&]+)', link, regex.I)
+    if not match:
+        return ''
+    value = match.group(1)
+    if regex.fullmatch(r'[0-9a-f]{40}', value, regex.I):
+        return value
+    if regex.fullmatch(r'[a-z2-7]{32}', value, regex.I):
+        return base64.b32decode(value.upper()).hex()
+    return ''
+
 class release:
     # Define release attributes
     def __init__(self, source, type, title, files, size, download, seeders=0):
@@ -24,8 +36,7 @@ class release:
         self.download = download
         self.hash = ''
         if len(self.download) > 0:
-            if regex.search(r'(?<=btih:).*?(?=&)', str(self.download[0]), regex.I):
-                self.hash = regex.findall(r'(?<=btih:).*?(?=&)', str(self.download[0]), regex.I)[0]
+            self.hash = info_hash(str(self.download[0]))
         self.cached = []
         self.checked = False
         self.wanted = 0
