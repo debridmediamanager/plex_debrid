@@ -260,3 +260,39 @@ def test_search_encodes_the_query(account):
     url = [u for m, u in api.calls if '/library/search' in u][0]
     query = parse_qs(urlsplit(url).query)
     assert query['query'] == ['Fast & Furious #1'] and query['searchProviders'] == ['discover']
+
+
+@pytest.mark.parametrize('change', ['total', 'offset'])
+def test_an_inconsistent_second_page_keeps_the_list(account, change):
+    api = account(130)
+    wl = plex.watchlist()
+    real_get = api.get
+
+    def inconsistent(url, **kwargs):
+        if 'X-Plex-Container-Start=100' in url and change == 'offset':
+            url = url.replace('X-Plex-Container-Start=100', 'X-Plex-Container-Start=0')
+        response = real_get(url, **kwargs)
+        if 'X-Plex-Container-Start=100' in url and change == 'total':
+            body = json.loads(response.content)
+            body['MediaContainer']['totalSize'] = 0
+            response.content = json.dumps(body).encode()
+        return response
+    api.get = inconsistent
+    wl.update()
+    assert len(wl.data) == 130
+
+
+def test_a_healthy_account_still_loses_removed_items(account, monkeypatch):
+    api = account(5)
+    monkeypatch.setattr(plex, 'users', [['tester', TOKEN], ['broken', 'bad-token']])
+    real_get = api.get
+
+    def broken_second(url, **kwargs):
+        if 'bad-token' in url and '/watchlist/' in url:
+            return Response(FIXTURE['metadata_watchlist'], url)
+        return real_get(url, **kwargs)
+    api.get = broken_second
+    wl = plex.watchlist()
+    api.watchlist.pop(0)
+    wl.update()
+    assert len(wl.data) == 4

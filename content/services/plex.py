@@ -59,14 +59,18 @@ def read_watchlist(user):
     # discover serves 20 items by default and refuses pages above 100, so read every page.
     # Also says whether every page came back, so a failed read never empties the list.
     entries = []
-    total = 1
-    while len(entries) < total:
+    total = None
+    while total is None or len(entries) < total:
         url = 'https://discover.provider.plex.tv/library/sections/watchlist/all?X-Plex-Container-Size=100&X-Plex-Container-Start=' + str(len(entries)) + '&X-Plex-Token=' + user[1]
         response = get(url)
         if not hasattr(response, 'MediaContainer'):
             return entries, False
-        total = response.MediaContainer.totalSize
-        page = getattr(response.MediaContainer, 'Metadata', [])
+        container = response.MediaContainer
+        # a list that changes while it is read, or a page from the wrong offset, is not complete
+        if total is not None and (container.totalSize != total or getattr(container, 'offset', len(entries)) != len(entries)):
+            return entries, False
+        total = container.totalSize
+        page = getattr(container, 'Metadata', [])
         if len(entries) < total and len(page) == 0:
             return entries, False
         entries += page
@@ -146,11 +150,11 @@ class watchlist(classes.watchlist):
         update = False
         new_watchlist = []
         try:
-            every_list_read = True
+            unread = []
             for user in users:
                 entries, complete = read_watchlist(user)
                 if not complete:
-                    every_list_read = False
+                    unread += [user]
                     ui_print("[plex error]: could not read the whole watchlist of " + user[0], debug=ui_settings.debug)
                 for entry in entries:
                     entry.user = [user]
@@ -169,9 +173,10 @@ class watchlist(classes.watchlist):
                             if library.lable.name in classes.refresh.active:
                                 library.lable(element)
                 new_watchlist += entries
-            # an unread watchlist is not an empty one: only drop items when every list was read
+            # an unread watchlist is not an empty one: keep what is on a list that was not read
             for entry in self.data[:]:
-                if every_list_read and not entry in new_watchlist:
+                owners = entry.user if isinstance(entry.user[0], list) else [entry.user]
+                if not any(user in unread for user in owners) and not entry in new_watchlist:
                     self.data.remove(entry)
             try:
                 self.data.sort(key=lambda s: s.watchlistedAt, reverse=True)
