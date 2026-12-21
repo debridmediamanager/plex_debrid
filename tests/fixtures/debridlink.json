@@ -1,0 +1,173 @@
+{
+ "captured": "2026-12-21",
+ "account": "a Debrid-Link test account",
+ "responses": {
+  "cached_endpoint": {
+   "method": "GET",
+   "path": "seedbox/cached",
+   "form": null,
+   "status": 503,
+   "body": {
+    "success": false,
+    "error": "endpointDisabled",
+    "error_id": "#6B298CC7CD1009122871233468",
+    "error_description": "This endpoint is temporarily disabled."
+   }
+  },
+  "add_hash_miss": {
+   "method": "POST",
+   "path": "seedbox/add",
+   "form": {
+    "url": "2e819d2a23e1de79be0eeb22da4ccdd444754029",
+    "async": "true"
+   },
+   "status": 422,
+   "body": {
+    "success": false,
+    "error": "notAddTorrent",
+    "error_id": "#6B298CC7EB3136278375189178",
+    "error_description": "The torrent could not be added."
+   }
+  },
+  "add_hash_hit": {
+   "method": "POST",
+   "path": "seedbox/add",
+   "form": {
+    "url": "08ada5a7a6183aae1e09d831df6748d566095a10",
+    "async": "true"
+   },
+   "status": 200,
+   "body": {
+    "success": true,
+    "value": {
+     "id": "s00000000000000000000001",
+     "name": "Sintel",
+     "created": 1797885128,
+     "error": 0,
+     "errorString": "",
+     "hashString": "08ada5a7a6183aae1e09d831df6748d566095a10",
+     "uploadRatio": 1,
+     "serverId": "",
+     "wait": false,
+     "downloaded": true,
+     "downloadPercent": 100,
+     "zip": {},
+     "peersConnected": 0,
+     "downloadSpeed": 0,
+     "uploadSpeed": 0,
+     "status": 100,
+     "act_progress": false,
+     "totalSize": 129302391,
+     "files": [
+      {
+       "id": "s00000000000000000000001-1",
+       "name": "Sintel.de.srt",
+       "size": 1652,
+       "downloadUrl": "https://seed.debrid.link/dl/redacted",
+       "downloaded": false,
+       "downloadPercent": 100
+      },
+      {
+       "id": "s00000000000000000000001-2",
+       "name": "Sintel.en.srt",
+       "size": 1514,
+       "downloadUrl": "https://seed.debrid.link/dl/redacted",
+       "downloaded": false,
+       "downloadPercent": 100
+      },
+      {
+       "id": "s00000000000000000000001-3",
+       "name": "Sintel.es.srt",
+       "size": 1554,
+       "downloadUrl": "https://seed.debrid.link/dl/redacted",
+       "downloaded": false,
+       "downloadPercent": 100
+      },
+      {
+       "id": "s00000000000000000000001-4",
+       "name": "Sintel.fr.srt",
+       "size": 1618,
+       "downloadUrl": "https://seed.debrid.link/dl/redacted",
+       "downloaded": false,
+       "downloadPercent": 100
+      },
+      {
+       "id": "s00000000000000000000001-5",
+       "name": "Sintel.it.srt",
+       "size": 1546,
+       "downloadUrl": "https://seed.debrid.link/dl/redacted",
+       "downloaded": false,
+       "downloadPercent": 100
+      },
+      {
+       "id": "s00000000000000000000001-6",
+       "name": "Sintel.mp4",
+       "size": 129241752,
+       "downloadUrl": "https://seed.debrid.link/dl/redacted",
+       "downloaded": true,
+       "downloadPercent": 100
+      },
+      {
+       "id": "s00000000000000000000001-7",
+       "name": "Sintel.nl.srt",
+       "size": 1537,
+       "downloadUrl": "https://seed.debrid.link/dl/redacted",
+       "downloaded": false,
+       "downloadPercent": 100
+      },
+      {
+       "id": "s00000000000000000000001-8",
+       "name": "Sintel.pl.srt",
+       "size": 1536,
+       "downloadUrl": "https://seed.debrid.link/dl/redacted",
+       "downloaded": false,
+       "downloadPercent": 100
+      },
+      {
+       "id": "s00000000000000000000001-9",
+       "name": "Sintel.pt.srt",
+       "size": 1551,
+       "downloadUrl": "https://seed.debrid.link/dl/redacted",
+       "downloaded": false,
+       "downloadPercent": 100
+      },
+      {
+       "id": "s00000000000000000000001-10",
+       "name": "Sintel.ru.srt",
+       "size": 2016,
+       "downloadUrl": "https://seed.debrid.link/dl/redacted",
+       "downloaded": false,
+       "downloadPercent": 100
+      },
+      {
+       "id": "s00000000000000000000001-11",
+       "name": "poster.jpg",
+       "size": 46115,
+       "downloadUrl": "https://seed.debrid.link/dl/redacted",
+       "downloaded": false,
+       "downloadPercent": 100
+      }
+     ],
+     "trackers": [],
+     "isZip": false,
+     "srvMaint": false
+    }
+   }
+  },
+  "add_bad_hash": {
+   "method": "POST",
+   "path": "seedbox/add",
+   "form": {
+    "url": "nothex",
+    "async": "true"
+   },
+   "status": 400,
+   "body": {
+    "success": false,
+    "error": "badArguments",
+    "error_id": "#6B298CC838AF3774080376000",
+    "error_description": "One or more parameters are missing or invalid."
+   }
+  }
+ }
+}

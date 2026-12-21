@@ -22,7 +22,8 @@ def logerror(response):
     if 'error' in str(response.content): 
         try:
             response2 = json.loads(response.content, object_hook=lambda d: SimpleNamespace(**d))
-            if not response2.error == 'authorization_pending':
+            # notAddTorrent is the cache miss of a bare-hash add, expected for most releases
+            if not response2.error in ['authorization_pending', 'notAddTorrent']:
                 ui_print("[debridlink] error "+str(response.status_code)+": " + response2.error)
         except:
             if not response.status_code == 200:
@@ -74,61 +75,52 @@ def oauth(code=""):
             time.sleep(1)
         return response.access_token
 
+# Debrid-Link answers floodDetected for an hour, and it then refuses cached adds too
+parked_until = 0
+
+def add(url):
+    global parked_until
+    response = post('https://debrid-link.fr/api/v2/seedbox/add', {'url': url, 'async': 'true'})
+    if getattr(response, 'error', None) == 'floodDetected':
+        parked_until = time.time() + 3600
+        ui_print('[debridlink] error: debrid-link rate limit reached, no adds for an hour')
+    return response
+
 # (required) Download Function.
 def download(element, stream=True, query='', force=False):
-    cached = element.Releases
     if query == '':
         query = element.deviation()
-    for release in cached[:]:
-        # if release matches query
-        if regex.match(r'(' + query + ')', release.title,regex.I) or force:
-            if stream:
-                # Cached Download Method for debridlink
-                hashstring = regex.findall(r'(?<=btih:).*?(?=&)', str(release.download[0]), regex.I)[0]
-                url = 'https://debrid-link.fr/api/v2/seedbox/cached?url=' + hashstring
-                response = get(url)
-                try:
-                    if hasattr(response.value, hashstring.lower()):
-                        url = 'https://debrid-link.fr/api/v2/seedbox/add'
-                        response = post(url, 'url=' + hashstring + '&async=true')
-                        if response.success:
-                            ui_print('[debridlink] adding cached release: ' + release.title)
-                            return True
-                except:
-                    continue
-            else:
-                # Uncached Download Method for debridlink
-                try:
-                    url = 'https://debrid-link.fr/api/v2/seedbox/add'
-                    response = post(url, 'url=' + release.download[0] + '&async=true')
-                    if response.success:
-                        ui_print('[debridlink] adding uncached release: ' + release.title)
-                        return True
-                except:
-                    continue
-    return False
-    # (required) Check Function
-
-def check(element, force=False):
-    if force:
-        wanted = ['.*']
-    else:
-        wanted = element.files()
-    unwanted = releases.sort.unwanted
-    hashes = []
     for release in element.Releases[:]:
-        if len(release.hash) == 40:
-            hashes += [release.hash]
-        else:
-            element.Releases.remove(release)
-    if len(hashes) > 0:
-        response = get(
-            'https://debrid-link.fr/api/v2/seedbox/cached?url=' + ','.join(hashes[:200]))
-        for i, release in enumerate(element.Releases):
-            try:
-                if hasattr(response.value, release.hash.lower()):
-                    release.cached += ['DL']
-                    # release.wanted = 0
-                    # release.unwanted = 0
-            except:
+        if not (regex.match(r'(' + query + ')', release.title, regex.I) or force):
+            continue
+        if time.time() < parked_until:
+            return False
+        if stream:
+            # The cache check: a bare hash is only added when debrid-link already has the torrent.
+            # A magnet would be accepted uncached and spend a daily add and an active slot.
+            if len(release.hash) != 40:
                 continue
+            response = add(release.hash)
+            value = getattr(response, 'value', None)
+            if getattr(response, 'success', False) and getattr(value, 'downloadPercent', 0) >= 100:
+                ui_print('[debridlink] adding cached release: ' + release.title)
+                return True
+            if getattr(response, 'success', False):
+                ui_print('[debridlink] release was added but is not ready yet: ' + release.title, ui_settings.debug)
+        else:
+            response = add(release.download[0])
+            if getattr(response, 'success', False):
+                ui_print('[debridlink] adding uncached release: ' + release.title)
+                return True
+    return False
+
+# (required) Check Function
+def check(element, force=False):
+    # /seedbox/cached is disabled and debrid-link has no other cache check that leaves the
+    # account alone, so every release with a hash stays a candidate; download() adds its bare
+    # hash, which only succeeds when the torrent is cached.
+    for release in element.Releases[:]:
+        if len(release.hash) != 40:
+            element.Releases.remove(release)
+        elif short not in release.cached:
+            release.cached += [short]
