@@ -47,7 +47,7 @@ def scrape(query, altquery):
                 if not (regex.match(r'(' + altquery.replace('.', r'\.').replace(r"\.*", ".*") + ')', result.title,regex.I) and getattr(result, 'protocol', None) == 'torrent'):
                     continue
                 magnet_url = getattr(result, 'magnetUrl', None)
-                if isinstance(magnet_url, str) and releases.info_hash(magnet_url):
+                if isinstance(magnet_url, str) and magnet_url.lower().startswith('magnet:') and releases.info_hash(magnet_url):
                     scraped_releases += [make_release(result, magnet_url)]
                     continue
                 # prowlarr puts its own http download proxy in magnetUrl, which redirects to the magnet
@@ -73,7 +73,7 @@ def resolve(item):
             if location.lower().startswith(('http://', 'https://')):
                 link = session.get(location, allow_redirects=False, timeout=15)
                 location = link.headers.get('Location', '')
-            if releases.info_hash(location):
+            if location.lower().startswith('magnet:') and releases.info_hash(location):
                 return [make_release(result, location)]
             if 'application/x-bittorrent' in link.headers.get('Content-Type', '').lower():
                 return [make_release(result, releases.torrent2magnet(link.content))]

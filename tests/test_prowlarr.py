@@ -123,3 +123,12 @@ def test_a_magnet_without_a_hash_falls_back_to_the_download_url(api, monkeypatch
     monkeypatch.setitem(FIXTURE['resolved'], row['magnetUrl'], broken)
     found = prowlarr.scrape('Sintel', 'Sintel')
     assert [r.hash.lower() for r in found] == [row['infoHash'].lower()]
+
+
+def test_an_http_link_that_names_a_hash_is_still_resolved(api, monkeypatch):
+    row = next(r for r in FIXTURE['search'] if r.get('magnetUrl') and FIXTURE['resolved'].get(r.get('downloadUrl'), {}).get('body_b64'))
+    disguised = row['magnetUrl'] + '&xt=urn:btih:' + '1' * 40
+    monkeypatch.setitem(FIXTURE, 'search', [dict(row, magnetUrl=disguised)])
+    monkeypatch.setitem(FIXTURE['resolved'], disguised, FIXTURE['resolved'][row['magnetUrl']])
+    found = prowlarr.scrape('Sintel', 'Sintel')
+    assert [r.download[0][:7] for r in found] == ['magnet:'] and api.fetched == [disguised]
