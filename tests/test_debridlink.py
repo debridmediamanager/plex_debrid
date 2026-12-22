@@ -4,6 +4,10 @@
 added when Debrid-Link has the torrent cached (200, downloadPercent 100); an uncached one
 answers 422 notAddTorrent and costs nothing. The same hash as a magnet would be accepted
 uncached and spend a daily add (docs/providers/debrid-link.md, 2026-09-17).
+
+/seedbox/list is newest first (read on 2026-12-22: created descending), and a duplicate add
+returns the account's existing torrent with the same id, moved to the top. So a probe cannot
+tell a torrent another client just added from its own; the library is reread before each probe.
 """
 import copy
 import json
@@ -36,6 +40,8 @@ class API:
         self.sticky = sticky  # answers the delete but keeps the torrent
         self.adds = []
         self.removed = []
+        self.lists = []
+        self.during_add = []  # what other clients do while an add is in flight
         self.flood = flood
         self.broken = broken
         self.library = [t['id'] for t in FIXTURE['list_page']['body']['value']] + ([HIT['id']] if held else [])
@@ -45,9 +51,17 @@ class API:
         if path.endswith('/seedbox/cached'):
             return Response(FIXTURE['cached_endpoint'])
         if path.endswith('/seedbox/list'):
+            self.lists.append(url)
             page = copy.deepcopy(FIXTURE['list_page'])
             wanted = parse_qs(urlsplit(url).query).get('ids')
-            page['body']['value'] = [{'id': i} for i in self.library if not wanted or i in wanted[0].split(',')]
+            rows = [{'id': i} for i in self.library if not wanted or i in wanted[0].split(',')]
+            query = parse_qs(urlsplit(url).query)
+            if not wanted:
+                size, number = int(query.get('perPage', ['20'])[0]), int(query.get('page', ['0'])[0])
+                more = len(rows) > (number + 1) * size
+                rows = rows[number * size:(number + 1) * size]
+                page['body']['pagination'].update(page=number, next=number + 1 if more else -1)
+            page['body']['value'] = rows
             return Response(page)
         raise AssertionError(url)
 
@@ -55,6 +69,8 @@ class API:
         assert urlsplit(url).path.endswith('/seedbox/add'), url
         assert isinstance(data, dict)  # form-encoded by requests, so a magnet's & survives
         self.adds.append(data['url'])
+        if self.during_add:
+            self.during_add.pop(0)(self)
         if self.flood:
             return Response(FLOOD)
         if self.broken:
@@ -193,3 +209,58 @@ def test_a_refused_hash_is_not_sent_twice(api):
     assert debridlink.download(element(release(UNCACHED)), stream=True) is False
     assert debridlink.download(element(release(UNCACHED.upper(), title='Sintel.2010.other')), stream=True) is False
     assert fake.adds == [UNCACHED]
+
+
+def another_client_adds_sintel(fake):
+    # the list is newest first: a duplicate add moves a torrent to the top (docs 2026-10-03)
+    if HIT['id'] not in fake.library:
+        fake.library.insert(0, HIT['id'])
+
+
+def test_a_torrent_another_client_adds_during_the_check_is_not_removed(api):
+    fake = api()
+    fake.during_add = [another_client_adds_sintel]  # while the first probe is out
+    item = element(release(UNCACHED), release(SINTEL))
+    debridlink.check(item)
+    assert fake.adds == [UNCACHED, SINTEL]
+    assert fake.removed == [] and HIT['id'] in fake.library  # the user's torrent stays
+    assert item.Releases[1].cached == ['DL']
+
+
+def test_the_library_is_reread_from_the_top_before_each_probe(api):
+    fake = api()
+    debridlink.check(element(release(UNCACHED), release(SINTEL)))
+    full, *recent = fake.lists[:-1]  # the last one confirms the probe is gone
+    # the first probe follows the full read straight away, every later one rereads the top
+    assert 'ids=' not in full and len(recent) == 1
+    assert all(parse_qs(urlsplit(u).query)['page'] == ['0'] for u in recent)
+
+
+def test_an_unreadable_library_stops_the_probes(api):
+    fake = api()
+    real_get = fake.get
+
+    def list_fails_after_the_snapshot(url, **kwargs):
+        if '/seedbox/list' in url and len(fake.lists) >= 1 and 'ids=' not in url:
+            fake.lists.append(url)
+            return Response({'status': 500, 'body': 'Bad Gateway'})
+        return real_get(url, **kwargs)
+    fake.get = list_fails_after_the_snapshot
+    item = element(release(UNCACHED), release(SINTEL))
+    debridlink.check(item)
+    assert fake.adds == [UNCACHED] and all(r.cached == [] for r in item.Releases)
+
+
+def test_a_burst_of_adds_by_another_client_rereads_the_whole_library(api):
+    fake = api()
+
+    def burst(fake):
+        # more than a page of new torrents, with the user's own copy of Sintel below them
+        fake.library[:0] = ['s9%022d' % n for n in range(25)]
+        another_client_adds_sintel(fake)
+        fake.library.remove(HIT['id'])
+        fake.library.insert(25, HIT['id'])
+    fake.during_add = [burst]
+    item = element(release(UNCACHED), release(SINTEL))
+    debridlink.check(item)
+    assert fake.removed == [] and HIT['id'] in fake.library
