@@ -64,7 +64,7 @@ class API:
             self.lists.append(url)
             page = copy.deepcopy(FIXTURE['list_page'])
             wanted = parse_qs(urlsplit(url).query).get('ids')
-            newest_first = sorted(self.library, key=lambda i: -self.created[i])
+            newest_first = sorted(self.library, key=lambda i: -int(self.created[i]))
             rows = [{'id': i, 'created': self.created[i]} for i in newest_first if not wanted or i in wanted[0].split(',')]
             query = parse_qs(urlsplit(url).query)
             if not wanted:
@@ -309,3 +309,18 @@ def test_a_torrent_added_while_the_library_is_read_is_not_removed(api):
     item = element(release(SINTEL))
     debridlink.check(item)
     assert fake.removed == [] and item.Releases[0].cached == ['DL']
+
+
+def test_created_times_that_are_not_numbers_fall_back_to_a_full_read(api):
+    fake = api()
+    fake.created = {i: str(c) for i, c in fake.created.items()}
+    real_touch = fake.touch
+
+    def touch(torrent_id):
+        real_touch(torrent_id)
+        fake.created = {i: str(c) for i, c in fake.created.items()}
+    fake.touch = touch
+    fake.during_add = [another_client_adds_sintel]
+    item = element(release(UNCACHED), release(SINTEL))
+    debridlink.check(item)
+    assert fake.removed == [] and item.Releases[1].cached == ['DL']

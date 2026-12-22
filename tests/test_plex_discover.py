@@ -430,20 +430,6 @@ def test_a_title_whose_details_fail_is_skipped_and_retried(household, monkeypatc
     assert keys(wl) == [1, 2, 3]
 
 
-def test_owner_changes_keep_the_shared_owner_list(household):
-    # seasons and episodes hold their show's owner list, so it must change in place
-    api, clock = household({'token-a': [1, 2], 'token-b': [2, 3]})
-    wl = plex.watchlist()
-    element = next(m for m in wl.data if int(m.ratingKey, 16) == 2)
-    shared = element.user
-    api.lists['token-b'].remove('%024x' % 2)
-    wl.update()
-    assert element.user is shared and owner_names(wl, 2) == ['anna']
-    api.lists['token-b'].append('%024x' % 2)
-    wl.update()
-    assert element.user is shared and owner_names(wl, 2) == ['anna', 'ben']
-
-
 def test_a_partly_read_list_that_still_shows_the_title_keeps_it(household):
     api, clock = household({'token-a': [1, 2], 'token-b': [2] + list(range(100, 230))})
     wl = plex.watchlist()
@@ -459,26 +445,3 @@ def test_a_partly_read_list_that_still_shows_the_title_keeps_it(household):
         assert wl.update() is False  # never dropped, so never found again either
         assert 2 in keys(wl) and owner_names(wl, 2) == ['ben']
         clock[0] += HOLD
-
-
-def test_a_full_reload_keeps_what_an_unreadable_list_had(household):
-    api, clock = household({'token-a': [1, 2], 'token-b': [2, 3]})
-    plex.watchlist()
-    api.unreadable.add('token-b')
-    wl = plex.watchlist()  # the run loop builds a new one every 30 minutes
-    assert keys(wl) == [1, 2, 3]
-    assert owner_names(wl, 2) == ['anna', 'ben'] and owner_names(wl, 3) == ['ben']
-
-
-def test_a_full_reload_does_not_restart_the_hold(household):
-    api, clock = household({'token-a': [1, 2], 'token-b': [2, 3]})
-    wl = plex.watchlist()
-    api.unreadable.add('token-b')
-    api.lists['token-a'].remove('%024x' % 2)
-    wl.update()
-    clock[0] += HOLD - 1
-    wl = plex.watchlist()
-    assert keys(wl) == [1, 2, 3]
-    clock[0] += 1
-    wl.update()
-    assert keys(wl) == [1, 3]

@@ -103,13 +103,17 @@ def held():
             return None
         for torrent in response.value:
             known['ids'].add(torrent.id)
-            known['since'] = max(known['since'], getattr(torrent, 'created', 0) or 0)
+            created = getattr(torrent, 'created', None)
+            if isinstance(created, int):
+                known['since'] = max(known['since'], created)
         page = getattr(response.pagination, 'next', -1)
         if page in [-1, None]:
             return known
 
 def recent(known):
-    # Adds what other clients put in the account since it was read. The list is newest first
+    # Adds what other clients put in the account since it was read. Not covered: another
+    # client deleting a torrent while a page is read shifts the next one onto a page already
+    # read, so that one can be missed; the list has no total or cursor to notice it by. The list is newest first
     # and every add, a duplicate one too, gives its torrent a fresh created time, so whatever
     # was added since is listed above the first torrent created before the last read. Reads
     # from the top until it reaches one. False when the list cannot be read.

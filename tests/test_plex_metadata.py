@@ -211,6 +211,43 @@ def test_changing_a_shows_owners_reaches_its_seasons_and_episodes(provider):
     entry.ratingKey = SHOW['ratingKey']
     entry.user = [['anna', GOOD], ['ben', 'other-good']]
     item = plex.show(entry)
+    item.Seasons = copy.deepcopy(item.Seasons[:1])  # what content.classes download() does
     plex.set_owners(item, [['ben', 'other-good']])
     for media in item.Seasons + [e for s in item.Seasons for e in s.Episodes]:
         assert media.user == [['ben', 'other-good']]
+
+
+def test_a_season_listing_that_stops_short_fails_the_show(provider):
+    api = provider([['only', GOOD]])
+    real_get = api.get
+
+    def short(url, **kwargs):
+        response = real_get(url, **kwargs)
+        if url.split('?')[0].endswith(SHOW['ratingKey'] + '/children'):
+            body = json.loads(response.content)
+            body['MediaContainer']['Metadata'] = body['MediaContainer']['Metadata'][:2]
+            response.content = json.dumps(body).encode()
+        return response
+    api.get = short
+    with pytest.raises(Exception, match='plex listed 4 seasons'):
+        plex.show(SHOW['ratingKey'])
+
+
+def test_an_ignore_user_that_is_not_set_up_uses_no_ones_watch_state(provider):
+    provider([['owner', GOOD]], ignore_user='gone')
+    entry = plex.movie.__new__(plex.movie)
+    entry.ratingKey = SHOW['ratingKey']
+    entry.user = [['owner', GOOD]]
+    item = plex.show(entry)
+    assert not any(hasattr(e, 'viewCount') for s in item.Seasons for e in s.Episodes)
+    assert not plex.library.ignore.check(item)
+
+
+def test_an_entrys_watch_state_never_outlives_the_answer(provider):
+    provider([['owner', GOOD]])
+    entry = plex.movie.__new__(plex.movie)
+    entry.ratingKey = SHOW['ratingKey']
+    entry.viewCount = 5  # carried in, not in the answer for the show itself
+    entry.user = [['owner', GOOD]]
+    item = plex.movie(entry)
+    assert not hasattr(item, 'viewCount')
