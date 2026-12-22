@@ -69,6 +69,9 @@ def resolve(item):
         try:
             link = session.get(url, allow_redirects=False, timeout=15)
             location = link.headers.get('Location', '')
+            if location and not location.lower().startswith('magnet:'):
+                # a relative redirect is relative to the link that sent it
+                location = requests.compat.urljoin(url, location)
             # a proxy can hand off to the indexer's own download link first
             if location.lower().startswith(('http://', 'https://')):
                 link = session.get(location, allow_redirects=False, timeout=15)

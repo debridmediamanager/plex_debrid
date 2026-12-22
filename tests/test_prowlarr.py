@@ -132,3 +132,15 @@ def test_an_http_link_that_names_a_hash_is_still_resolved(api, monkeypatch):
     monkeypatch.setitem(FIXTURE['resolved'], disguised, FIXTURE['resolved'][row['magnetUrl']])
     found = prowlarr.scrape('Sintel', 'Sintel')
     assert [r.download[0][:7] for r in found] == ['magnet:'] and api.fetched == [disguised]
+
+
+def test_a_relative_hand_off_is_followed(api, monkeypatch):
+    row = next(r for r in FIXTURE['search'] if r.get('magnetUrl') and FIXTURE['resolved'][r['magnetUrl']]['location'])
+    hop = row['magnetUrl'].replace('/download?', '/indexer-download?')
+    relative = '/' + hop.split('/', 3)[3]
+    monkeypatch.setitem(FIXTURE, 'search', [dict(row, downloadUrl=None)])
+    monkeypatch.setitem(FIXTURE['resolved'], hop, FIXTURE['resolved'][row['magnetUrl']])
+    monkeypatch.setitem(FIXTURE['resolved'], row['magnetUrl'], dict(FIXTURE['resolved'][row['magnetUrl']], location=relative))
+    found = prowlarr.scrape('Sintel', 'Sintel')
+    assert api.fetched == [row['magnetUrl'], hop]
+    assert [r.download[0] for r in found] == [FIXTURE['resolved'][hop]['location']]

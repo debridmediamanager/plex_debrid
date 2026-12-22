@@ -156,3 +156,14 @@ def test_a_magnet_uri_without_a_hash_falls_back_to_the_link(api):
     found = jackett.scrape('Sintel', 'Sintel')
     assert [r.hash for r in found] == [releases.info_hash(magnet_of(result))]
     assert fake.fetched == [result['Link']]
+
+
+def test_a_relative_hand_off_is_followed(api):
+    resolved = copy.deepcopy(FIXTURE['resolved'])
+    for r in link_only():
+        hop = r['Link'].replace('/dl/', '/indexer-dl/')
+        resolved[hop] = dict(resolved[r['Link']])
+        relative = hop.split('127.0.0.1:19117', 1)[1]
+        resolved[r['Link']] = {'status': 302, 'location': relative, 'content_type': '', 'body_b64': ''}
+    api(results=link_only(), resolved=resolved)
+    assert hashes(jackett.scrape('Sintel', 'Sintel')) == expected_hashes()
