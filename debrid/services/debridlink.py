@@ -93,33 +93,50 @@ def add(url):
     return response
 
 def held():
-    # every torrent id in the account, or None when the list cannot be read
-    ids = set()
+    # every torrent id in the account and the newest created time among them, or None when
+    # the list cannot be read
+    known = {'ids': set(), 'since': 0}
     page = 0
     while True:
         response = get('https://debrid-link.fr/api/v2/seedbox/list?perPage=100&page=' + str(page))
         if not getattr(response, 'success', False):
             return None
-        ids.update(torrent.id for torrent in response.value)
+        for torrent in response.value:
+            known['ids'].add(torrent.id)
+            known['since'] = max(known['since'], getattr(torrent, 'created', 0) or 0)
         page = getattr(response.pagination, 'next', -1)
         if page in [-1, None]:
-            return ids
+            return known
 
-def recent(ids):
-    # Adds what other clients put in the account since ids was read. The list is newest first
-    # and a duplicate add moves a torrent to the top, so the first page shows them; only when
-    # that whole page is new is the rest read too. False when the list cannot be read.
-    response = get('https://debrid-link.fr/api/v2/seedbox/list?perPage=20&page=0')
-    if not getattr(response, 'success', False):
-        return False
-    page = [torrent.id for torrent in response.value]
-    if len(page) > 0 and not any(torrent_id in ids for torrent_id in page) and not getattr(response.pagination, 'next', -1) in [-1, None]:
-        everything = held()
-        if everything is None:
+def recent(known):
+    # Adds what other clients put in the account since it was read. The list is newest first
+    # and every add, a duplicate one too, gives its torrent a fresh created time, so whatever
+    # was added since is listed above the first torrent created before the last read. Reads
+    # from the top until it reaches one. False when the list cannot be read.
+    newest = known['since']
+    page = 0
+    while True:
+        response = get('https://debrid-link.fr/api/v2/seedbox/list?perPage=20&page=' + str(page))
+        if not getattr(response, 'success', False):
             return False
-        page = everything
-    ids.update(page)
-    return True
+        older = False
+        for torrent in response.value:
+            created = getattr(torrent, 'created', None)
+            if not isinstance(created, int):
+                # nothing to tell new from old by: read everything
+                everything = held()
+                if everything is None:
+                    return False
+                known['ids'].update(everything['ids'])
+                known['since'] = max(known['since'], everything['since'])
+                return True
+            known['ids'].add(torrent.id)
+            newest = max(newest, created)
+            older = older or created < known['since']
+        page = getattr(response.pagination, 'next', -1)
+        if older or page in [-1, None]:
+            known['since'] = newest
+            return True
 
 def remove(torrent_id):
     # the delete answers success for any id, so only a fresh listing shows it is gone
@@ -195,17 +212,17 @@ def check(element, force=False):
     cached = set(hash for hash in hashes if known(hash))
     unknown = [hash for hash in hashes if known(hash) is None]
     if len(unknown) > 0 and time.time() >= parked_until:
-        ids = held()
-        if ids is not None:
-            for index, hash in enumerate(unknown[:probe_limit]):
+        library = held()
+        if library is not None:
+            for hash in unknown[:probe_limit]:
                 if time.time() < parked_until:
                     break
                 # a probe removes what it added, so a torrent another client added since the
                 # library was read must be known first. Only an add by another client in the
                 # moment between this read and the probe can still be taken for the probe's.
-                if index > 0 and not recent(ids):
+                if not recent(library):
                     break
-                result = probe(hash, ids)
+                result = probe(hash, library['ids'])
                 if result is None:
                     break
                 probed[hash] = (result, time.time())

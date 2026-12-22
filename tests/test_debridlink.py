@@ -45,6 +45,16 @@ class API:
         self.flood = flood
         self.broken = broken
         self.library = [t['id'] for t in FIXTURE['list_page']['body']['value']] + ([HIT['id']] if held else [])
+        # created times as the live list has them: newest first, one per second here
+        self.clock = 1797000000
+        self.created = {torrent_id: self.clock - n for n, torrent_id in enumerate(self.library)}
+
+    def touch(self, torrent_id):
+        # an add, a duplicate one too, gives the torrent a fresh created time (docs 2026-10-03)
+        self.clock += 1
+        self.created[torrent_id] = self.clock
+        if torrent_id not in self.library:
+            self.library.append(torrent_id)
 
     def get(self, url, headers=None, **kwargs):
         path = urlsplit(url).path
@@ -54,7 +64,8 @@ class API:
             self.lists.append(url)
             page = copy.deepcopy(FIXTURE['list_page'])
             wanted = parse_qs(urlsplit(url).query).get('ids')
-            rows = [{'id': i} for i in self.library if not wanted or i in wanted[0].split(',')]
+            newest_first = sorted(self.library, key=lambda i: -self.created[i])
+            rows = [{'id': i, 'created': self.created[i]} for i in newest_first if not wanted or i in wanted[0].split(',')]
             query = parse_qs(urlsplit(url).query)
             if not wanted:
                 size, number = int(query.get('perPage', ['20'])[0]), int(query.get('page', ['0'])[0])
@@ -76,8 +87,7 @@ class API:
         if self.broken:
             return Response({'status': 500, 'body': 'Bad Gateway'})
         if data['url'].lower() == SINTEL:
-            if HIT['id'] not in self.library:
-                self.library.append(HIT['id'])
+            self.touch(HIT['id'])
             return Response(FIXTURE['add_hash_hit'])
         if data['url'].startswith('magnet:'):
             return Response(FIXTURE['add_magnet_uncached'])
@@ -212,9 +222,12 @@ def test_a_refused_hash_is_not_sent_twice(api):
 
 
 def another_client_adds_sintel(fake):
-    # the list is newest first: a duplicate add moves a torrent to the top (docs 2026-10-03)
-    if HIT['id'] not in fake.library:
-        fake.library.insert(0, HIT['id'])
+    fake.touch(HIT['id'])
+
+
+def test_fixture_list_is_newest_first():
+    created = [t['created'] for t in FIXTURE['list_newest_first']['body']['value']]
+    assert len(created) > 10 and created == sorted(created, reverse=True)
 
 
 def test_a_torrent_another_client_adds_during_the_check_is_not_removed(api):
@@ -230,9 +243,10 @@ def test_a_torrent_another_client_adds_during_the_check_is_not_removed(api):
 def test_the_library_is_reread_from_the_top_before_each_probe(api):
     fake = api()
     debridlink.check(element(release(UNCACHED), release(SINTEL)))
-    full, *recent = fake.lists[:-1]  # the last one confirms the probe is gone
-    # the first probe follows the full read straight away, every later one rereads the top
-    assert 'ids=' not in full and len(recent) == 1
+    full, *recent = [u for u in fake.lists if 'ids=' not in u]
+    assert parse_qs(urlsplit(full).query)['perPage'] == ['100']
+    # every probe rereads the top first, one short page while nothing new came in
+    assert len(recent) == 2
     assert all(parse_qs(urlsplit(u).query)['page'] == ['0'] for u in recent)
 
 
@@ -248,7 +262,7 @@ def test_an_unreadable_library_stops_the_probes(api):
     fake.get = list_fails_after_the_snapshot
     item = element(release(UNCACHED), release(SINTEL))
     debridlink.check(item)
-    assert fake.adds == [UNCACHED] and all(r.cached == [] for r in item.Releases)
+    assert fake.adds == [] and all(r.cached == [] for r in item.Releases)
 
 
 def test_a_burst_of_adds_by_another_client_rereads_the_whole_library(api):
@@ -256,11 +270,42 @@ def test_a_burst_of_adds_by_another_client_rereads_the_whole_library(api):
 
     def burst(fake):
         # more than a page of new torrents, with the user's own copy of Sintel below them
-        fake.library[:0] = ['s9%022d' % n for n in range(25)]
         another_client_adds_sintel(fake)
-        fake.library.remove(HIT['id'])
-        fake.library.insert(25, HIT['id'])
+        for n in range(25):
+            fake.touch('s9%022d' % n)
     fake.during_add = [burst]
     item = element(release(UNCACHED), release(SINTEL))
     debridlink.check(item)
     assert fake.removed == [] and HIT['id'] in fake.library
+
+
+def test_a_duplicate_add_on_top_does_not_hide_new_torrents_below(api):
+    # a page with one torrent already known (re-added, so on top) above 19 new ones and
+    # the other client's Sintel 21st: the read goes on until it reaches an older torrent
+    fake = api()
+
+    def mixed(fake):
+        another_client_adds_sintel(fake)
+        for n in range(19):
+            fake.touch('s9%022d' % n)
+        fake.touch(fake.library[0])
+    fake.during_add = [mixed]
+    item = element(release(UNCACHED), release(SINTEL))
+    debridlink.check(item)
+    assert fake.removed == [] and HIT['id'] in fake.library
+
+
+def test_a_torrent_added_while_the_library_is_read_is_not_removed(api):
+    # the first probe rereads the top too, so an add during the full read is seen
+    fake = api()
+    real_get = fake.get
+
+    def add_during_read(url, **kwargs):
+        response = real_get(url, **kwargs)
+        if len(fake.lists) == 1:
+            another_client_adds_sintel(fake)
+        return response
+    fake.get = add_during_read
+    item = element(release(SINTEL))
+    debridlink.check(item)
+    assert fake.removed == [] and item.Releases[0].cached == ['DL']
