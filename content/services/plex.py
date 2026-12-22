@@ -75,24 +75,39 @@ def preferred_token(item=None):
 # the watch state that includeUserState adds for the asking account
 user_state = ['viewCount', 'viewedLeafCount', 'lastViewedAt', 'viewOffset', 'viewState', 'userRating', 'lastRatedAt', 'skipCount']
 
-def metadata(path, preferred, attempts=3):
+def forget_watch_state(item):
+    for key in user_state:
+        if hasattr(item, key):
+            delattr(item, key)
+
+def metadata(path, preferred, attempts=3, details=False):
     # metadata.provider details, asked with the preferred token first and then every other
     # account's, so one dead token does not stop loading. Another account's watch state is
-    # dropped rather than passed off as the preferred one's. None when nothing answered.
+    # dropped rather than passed off as the preferred one's, and the response says so in
+    # .borrowed. A details request needs its item back. None when nothing answered.
     tokens = [preferred] + [user[1] for user in users if user[1] != preferred]
     for attempt in range(attempts):
         if attempt > 0:
             time.sleep(1)
         for token in tokens:
             response = get('https://metadata.provider.plex.tv/library/metadata/' + path + ('&' if '?' in path else '?') + 'X-Plex-Token=' + token)
-            if hasattr(response, 'MediaContainer'):
-                if token != preferred:
-                    for item in getattr(response.MediaContainer, 'Metadata', []):
-                        for key in user_state:
-                            if hasattr(item, key):
-                                delattr(item, key)
-                return response
+            if not hasattr(response, 'MediaContainer'):
+                continue
+            if details and len(getattr(response.MediaContainer, 'Metadata', [])) == 0:
+                continue
+            response.borrowed = token != preferred
+            if response.borrowed:
+                for item in getattr(response.MediaContainer, 'Metadata', []):
+                    forget_watch_state(item)
+            return response
     return None
+
+def set_owners(item, accounts):
+    # seasons and episodes share their show's owner list, so change it in place
+    if isinstance(getattr(item, 'user', None), list) and len(item.user) > 0 and isinstance(item.user[0], list):
+        item.user[:] = accounts
+    else:
+        item.user = list(accounts)
 
 def read_watchlist(user):
     # discover serves 20 items by default and refuses pages above 100, so read every page.
@@ -126,19 +141,25 @@ def load(entry):
         ui_print('[plex error]: could not load "' + str(getattr(entry, 'title', '')) + '": ' + str(e))
     return None
 
+# the titles of the last watchlist read, so a full reload keeps what an unreadable list had
+remembered = []
+
 class watchlist(classes.watchlist):
     autoremove = "movie"
     # how long a title one owner removed is kept for a co-owner whose watchlist cannot be read
     shared_hold = 1800
 
     def __init__(self) -> None:
+        global remembered
         if len(users) > 0:
             ui_print('[plex] getting all watchlists ...')
         self.data = []
         try:
+            unread = []
             for user in users:
                 entries, complete = read_watchlist(user)
                 if not complete:
+                    unread += [user]
                     ui_print("[plex error]: could not read the whole watchlist of " + user[0])
                 for entry in entries:
                     entry.user = [user]
@@ -150,6 +171,18 @@ class watchlist(classes.watchlist):
                         element = next(x for x in self.data if x == entry)
                         if not user in element.user:
                             element.user += [user]
+            # an unread list is not an empty one, also when everything is read again
+            for element in remembered:
+                carried = [user for user in owners(element) if user in unread]
+                if len(carried) == 0:
+                    continue
+                if element in self.data:
+                    current = next(x for x in self.data if x == element)
+                    set_owners(current, owners(current) + [user for user in carried if not user in owners(current)])
+                else:
+                    set_owners(element, carried)
+                    self.data += [element]
+            remembered = self.data
             try:
                 self.data.sort(key=lambda s: s.watchlistedAt, reverse=True)
             except:
@@ -187,15 +220,16 @@ class watchlist(classes.watchlist):
         self.data.append(added)
 
     def update(self):
+        global remembered
         update = False
         try:
             read = []
             unread = []
             for user in users:
                 entries, complete = read_watchlist(user)
-                if complete:
-                    read += [(user, entries)]
-                else:
+                # a partial read still shows that what it did get is on the list
+                read += [(user, entries)]
+                if not complete:
                     unread += [user]
                     ui_print("[plex error]: could not read the whole watchlist of " + user[0], debug=ui_settings.debug)
                 for entry in entries:
@@ -211,7 +245,7 @@ class watchlist(classes.watchlist):
                         element = next(x for x in self.data if x == entry)
                         if not user in owners(element):
                             ui_print('[plex] item: "' + entry.title + '" found in ' + user[0] + '`s watchlist')
-                            element.user = owners(element) + [user]
+                            set_owners(element, owners(element) + [user])
                             if library.lable.name in classes.refresh.active:
                                 library.lable(element)
             # A title belongs to whoever has it on their list. A list that was read completely
@@ -221,13 +255,14 @@ class watchlist(classes.watchlist):
             now = time.time()
             for element in self.data[:]:
                 previous = owners(element)
-                kept = [user for user in users if (user in unread and user in previous) or any(user == u and element in entries for u, entries in read)]
+                listed = [user for user, entries in read if element in entries]
+                kept = [user for user in users if user in listed or (user in unread and user in previous)]
                 dropped = [user for user in previous if not user in kept and not user in unread]
                 if len(kept) == 0:
                     self.data.remove(element)
                     continue
-                element.user = kept
-                if all(user in unread for user in kept) and (len(dropped) > 0 or hasattr(element, 'held_since')):
+                set_owners(element, kept)
+                if len(listed) == 0 and (len(dropped) > 0 or hasattr(element, 'held_since')):
                     if not hasattr(element, 'held_since'):
                         element.held_since = now
                         ui_print('[plex] item: "' + element.title + '" was removed by ' + ', '.join(u[0] for u in dropped) + ', keeping it while the watchlist of ' + ', '.join(u[0] for u in kept) + ' cannot be read', debug=ui_settings.debug)
@@ -236,6 +271,7 @@ class watchlist(classes.watchlist):
                         self.data.remove(element)
                 elif hasattr(element, 'held_since'):
                     del element.held_since
+            remembered = self.data
             try:
                 self.data.sort(key=lambda s: s.watchlistedAt, reverse=True)
             except:
@@ -271,8 +307,8 @@ class season(classes.media):
                 self.duration += episode_.duration if hasattr(episode_,"duration") else 0
             self.leafCount = response.MediaContainer.totalSize
             self.viewedLeafCount = viewCount
-            if len(page) == 0:
-                break
+            if len(page) == 0 and len(self.Episodes) < self.leafCount:
+                raise Exception('plex listed ' + str(self.leafCount) + ' episodes of ' + str(getattr(self, 'parentTitle', '')) + ' season ' + str(getattr(self, 'index', '')) + ' but sent ' + str(len(self.Episodes)))
 
 class episode(classes.media):
     def __init__(self, other):
@@ -289,9 +325,11 @@ class show(classes.media):
         elif ratingKey.startswith('plex://'):
             ratingKey = ratingKey.split('/')[-1]
         token = preferred_token(self)
-        response = metadata(ratingKey + '?includeUserState=1', token)
+        response = metadata(ratingKey + '?includeUserState=1', token, details=True)
         if response is None:
             raise Exception('could not load the details of show ' + ratingKey)
+        if response.borrowed:
+            forget_watch_state(self)
         self.__dict__.update(response.MediaContainer.Metadata[0].__dict__)
         self.EID = setEID(self)
         self.Seasons = []
@@ -307,7 +345,7 @@ class show(classes.media):
             Season.parentEID = self.EID
             if hasattr(self,"user"):
                 Season.user = self.user
-            t = Thread(target=multi_init, args=(season, Season, results, index))
+            t = Thread(target=load_season, args=(Season, results, index))
             threads.append(t)
             t.start()
         # wait for the threads to complete
@@ -337,9 +375,11 @@ class movie(classes.media):
             ratingKey = ratingKey.ratingKey
         elif ratingKey.startswith('plex://'):
             ratingKey = ratingKey.split('/')[-1]
-        response = metadata(ratingKey + '?includeUserState=1', preferred_token(self))
+        response = metadata(ratingKey + '?includeUserState=1', preferred_token(self), details=True)
         if response is None:
             raise Exception('could not load the details of movie ' + ratingKey)
+        if response.borrowed:
+            forget_watch_state(self)
         self.__dict__.update(response.MediaContainer.Metadata[0].__dict__)
         self.EID = setEID(self)
         if not hasattr(self,"watchlistedAt"):
@@ -998,6 +1038,13 @@ def match(self):
         except:
             continue
     return None
+
+def load_season(Season, results, index):
+    # a season that cannot be loaded leaves None, which fails its show
+    try:
+        results[index] = season(Season)
+    except Exception as e:
+        ui_print('[plex error]: ' + str(e), debug=ui_settings.debug)
 
 def multi_init(cls, obj, result, index):
     result[index] = cls(obj)

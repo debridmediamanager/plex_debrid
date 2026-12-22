@@ -8,6 +8,7 @@ account's state must never stand in for the preferred one's.
 """
 import copy
 import json
+import threading
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
@@ -70,6 +71,7 @@ def provider(monkeypatch):
         api = MetadataProvider(valid)
         monkeypatch.setattr(plex, 'session', api)
         monkeypatch.setattr(plex, 'users', users)
+        monkeypatch.setattr(plex, 'remembered', [], raising=False)
         monkeypatch.setattr(plex, 'ui_print', lambda *a, **k: None)
         monkeypatch.setattr(classes.ignore, 'active', [plex.library.ignore.name] if ignore_user else [])
         monkeypatch.setattr(plex.library.ignore, 'user', ignore_user or '')
@@ -151,7 +153,64 @@ def test_the_preferred_accounts_watch_state_is_kept(provider):
 
 def test_every_token_dead_raises_instead_of_hanging(provider):
     provider([['first', DEAD], ['second', DEAD]])
-    with pytest.raises(Exception):
+    with pytest.raises(Exception, match='could not load the details'):
         plex.show(SHOW['ratingKey'])
-    with pytest.raises(Exception):
+    with pytest.raises(Exception, match='could not load the details'):
         plex.movie(SHOW['ratingKey'])
+
+
+def test_a_season_whose_episodes_stop_short_fails_its_show(provider, monkeypatch):
+    # the real answer for a page past the end: 200, size 0, no Metadata, totalSize 9
+    api = provider([['only', GOOD]])
+    real_get = api.get
+    season_one = FIXTURE['season_children_past_end']['url'].split('/')[5]
+
+    def short(url, **kwargs):
+        if season_one + '/children' in url:
+            api.calls.append(url)
+            return Response(FIXTURE['season_children_past_end'], url)
+        return real_get(url, **kwargs)
+    api.get = short
+    hooks = []
+    monkeypatch.setattr(threading, 'excepthook', lambda args: hooks.append(args))
+    with pytest.raises(Exception, match='could not load every season'):
+        plex.show(SHOW['ratingKey'])
+    assert hooks == []  # the failed season is reported, not an unhandled thread exception
+
+
+def test_a_details_answer_without_its_item_tries_the_next_account(provider):
+    api = provider([['first', GOOD], ['second', 'other-good']], valid=(GOOD, 'other-good'))
+    real_get = api.get
+
+    def empty_for_first(url, **kwargs):
+        if 'X-Plex-Token=' + GOOD in url and '/children' not in url:
+            api.calls.append(url)
+            return Response(FIXTURE['season_children_past_end'], url)
+        return real_get(url, **kwargs)
+    api.get = empty_for_first
+    item = plex.movie(SHOW['ratingKey'])
+    assert item.title == SHOW['title']
+    assert tokens_used(api) == [GOOD, 'other-good']
+
+
+def test_a_watchlist_entrys_own_watch_state_goes_with_a_borrowed_token(provider):
+    provider([['ignore me', DEAD], ['other', GOOD]], ignore_user='ignore me')
+    entry = plex.movie.__new__(plex.movie)
+    entry.ratingKey = SHOW['ratingKey']
+    entry.type = 'movie'
+    entry.viewCount = 1  # what the entry carried in, from whichever account listed it
+    entry.user = [['other', GOOD]]
+    item = plex.movie(entry)
+    assert not hasattr(item, 'viewCount')
+    assert not plex.library.ignore.check(item)
+
+
+def test_changing_a_shows_owners_reaches_its_seasons_and_episodes(provider):
+    provider([['anna', GOOD], ['ben', 'other-good']], valid=(GOOD, 'other-good'))
+    entry = plex.show.__new__(plex.show)
+    entry.ratingKey = SHOW['ratingKey']
+    entry.user = [['anna', GOOD], ['ben', 'other-good']]
+    item = plex.show(entry)
+    plex.set_owners(item, [['ben', 'other-good']])
+    for media in item.Seasons + [e for s in item.Seasons for e in s.Episodes]:
+        assert media.user == [['ben', 'other-good']]

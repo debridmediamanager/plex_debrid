@@ -1733,6 +1733,33 @@
      "statusCode": 401
     }
    }
+  },
+  "season_children_past_end": {
+   "method": "GET",
+   "url": "https://metadata.provider.plex.tv/library/metadata/5e1622d34f2292003e91314e/children?includeUserState=1&X-Plex-Container-Size=200&X-Plex-Container-Start=50&X-Plex-Token=TOKEN",
+   "status": 200,
+   "body": {
+    "MediaContainer": {
+     "librarySectionID": "home",
+     "librarySectionTitle": "Metadata",
+     "offset": 50,
+     "totalSize": 9,
+     "identifier": "tv.plex.provider.metadata",
+     "size": 0
+    }
+   }
+  },
+  "unknown_key": {
+   "method": "GET",
+   "url": "https://metadata.provider.plex.tv/library/metadata/000000000000000000000000?includeUserState=1&X-Plex-Token=TOKEN",
+   "status": 404,
+   "body": {
+    "Error": {
+     "error": "Not Found",
+     "message": "Not Found",
+     "statusCode": 404
+    }
+   }
   }
  },
  "note": "GET responses from metadata.provider.plex.tv; cast, crew, award, image and similar-title lists removed for size"
