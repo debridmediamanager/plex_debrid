@@ -2,6 +2,7 @@
 from base import *
 from ui.ui_print import *
 import releases
+from concurrent.futures import ThreadPoolExecutor
 
 base_url = "http://127.0.0.1:9117"
 api_key = ""
@@ -79,74 +80,48 @@ def scrape(query, altquery):
         except:
             ui_print('[jackett] error: jackett didnt return any data.')
             return []
-        for result in response.Results[:]:
+        to_resolve = []
+        for result in response.Results:
             result.Title = result.Title.replace(' ', '.')
             result.Title = result.Title.replace(':', '').replace("'", '')
             result.Title = regex.sub(r'\.+', ".", result.Title)
-            if regex.match(r'(' + altquery.replace('.', '\.').replace("\.*", ".*") + ')', result.Title,regex.I):
-                if not result.MagnetUri == None:
-                    if not result.Tracker == None and not result.Size == None:
-                        scraped_releases += [
-                            releases.release('[jackett: ' + str(result.Tracker) + ']', 'torrent', result.Title, [],float(result.Size) / 1000000000, [result.MagnetUri],seeders=result.Seeders)]
-                    elif not result.Tracker == None:
-                        scraped_releases += [
-                            releases.release('[jackett: ' + str(result.Tracker) + ']', 'torrent', result.Title, [],1, [result.MagnetUri], seeders=result.Seeders)]
-                    elif not result.Size == None:
-                        scraped_releases += [releases.release('[jackett: unnamed]', 'torrent', result.Title, [],float(result.Size) / 1000000000, [result.MagnetUri],seeders=result.Seeders)]
-                    response.Results.remove(result)
-            else:
-                response.Results.remove(result)
-        # Multiprocess resolving of result.Link for remaining releases
-        results = [None] * len(response.Results[:200])
-        threads = []
-        # start thread for each remaining release
-        for index, result in enumerate(response.Results[:200]):
-            t = Thread(target=multi_init, args=(resolve, result, results, index))
-            threads.append(t)
-            try:
-                t.start()
-            except:
-                ui_print("[jackett] error: couldnt start resolver thread - retrying.")
-                time.sleep(1)
-                t.start()
-        # wait for the threads to complete
-        for t in threads:
-            t.join()
-        for result in results:
-            if not result == [] and not result == None:
-                scraped_releases += result
+            if not regex.match(r'(' + altquery.replace('.', r'\.').replace(r"\.*", ".*") + ')', result.Title,regex.I):
+                continue
+            magnet = getattr(result, 'MagnetUri', None)
+            if isinstance(magnet, str) and magnet.lower().startswith('magnet:') and releases.info_hash(magnet):
+                scraped_releases += [make_release(result, magnet)]
+                continue
+            link = getattr(result, 'Link', None)
+            if isinstance(link, str) and link.lower().startswith(('http://', 'https://')):
+                to_resolve += [result]
+        # resolve the rest through jackett's download proxy, a few at a time
+        with ThreadPoolExecutor(max_workers=10) as pool:
+            for found in pool.map(resolve, to_resolve[:200]):
+                scraped_releases += found
     return scraped_releases
 
+def make_release(result, download):
+    source = '[jackett: ' + str(result.Tracker) + ']' if getattr(result, 'Tracker', None) is not None else '[jackett: unnamed]'
+    size = float(result.Size) / 1000000000 if getattr(result, 'Size', None) is not None else 1
+    seeders = getattr(result, 'Seeders', 0) or 0
+    return releases.release(source, 'torrent', result.Title, [], size, [download], seeders=seeders)
+
 def resolve(result):
-    scraped_releases = []
     try:
         link = session.get(result.Link, allow_redirects=False, timeout=float(resolver_timeout))
-        if 'Location' in link.headers:
-            if regex.search(r'(?<=btih:).*?(?=&)', str(link.headers['Location']), regex.I):
-                if not result.Tracker == None and not result.Size == None:
-                    scraped_releases += [
-                        releases.release('[jackett: ' + str(result.Tracker) + ']', 'torrent', result.Title, [],float(result.Size) / 1000000000, [link.headers['Location']],seeders=result.Seeders)]
-                elif not result.Tracker == None:
-                    scraped_releases += [
-                        releases.release('[jackett: ' + str(result.Tracker) + ']', 'torrent', result.Title, [], 1,[link.headers['Location']], seeders=result.Seeders)]
-                elif not result.Size == None:
-                    scraped_releases += [releases.release('[jackett: unnamed]', 'torrent', result.Title, [],float(result.Size) / 1000000000, [link.headers['Location']],seeders=result.Seeders)]
-            return scraped_releases
-        elif link.headers['Content-Type'] == "application/x-bittorrent":
-            magnet = releases.torrent2magnet(link.content)
-            if not result.Tracker == None and not result.Size == None:
-                scraped_releases += [
-                    releases.release('[jackett: ' + str(result.Tracker) + ']', 'torrent', result.Title, [],float(result.Size) / 1000000000, [magnet], seeders=result.Seeders)]
-            elif not result.Tracker == None:
-                scraped_releases += [
-                    releases.release('[jackett: ' + str(result.Tracker) + ']', 'torrent', result.Title, [], 1, [magnet],seeders=result.Seeders)]
-            elif not result.Size == None:
-                scraped_releases += [
-                    releases.release('[jackett: unnamed]', 'torrent', result.Title, [], float(result.Size) / 1000000000,[magnet], seeders=result.Seeders)]
-            return scraped_releases
+        location = link.headers.get('Location', '')
+        # the proxy can hand off to the indexer's own download link first
+        if location.lower().startswith(('http://', 'https://')):
+            link = session.get(location, allow_redirects=False, timeout=float(resolver_timeout))
+            location = link.headers.get('Location', '')
+        if location.lower().startswith('magnet:') and releases.info_hash(location):
+            return [make_release(result, location)]
+        if link.status_code == 200 and 'application/x-bittorrent' in link.headers.get('Content-Type', '').lower():
+            return [make_release(result, releases.torrent2magnet(link.content))]
     except:
-        ui_print("[jackett] error: resolver couldnt get magnet/torrent for release: " + result.Title,ui_settings.debug)
-        return scraped_releases
+        pass
+    ui_print("[jackett] error: resolver couldnt get magnet/torrent for release: " + result.Title,ui_settings.debug)
+    return []
 
 # Multiprocessing watchlist method
 def multi_init(cls, obj, result, index):
