@@ -66,9 +66,9 @@ The settings, menus and features are the same as in the original 2.95. What chan
 | Plex watchlists | Uses an address Plex has retired | Uses the current one, reads every page of a watchlist, and keeps the last good list when Plex or one account cannot be read |
 | AllDebrid | Uses a cache check AllDebrid has removed | Checks by adding the magnet and removes it again if it is not cached. Magnets you already had are never removed |
 | Debrid-Link | Uses a cache check Debrid-Link has disabled | Checks with the info hash alone, which Debrid-Link only accepts for cached torrents, so a miss does not use up a daily add |
-| Premiumize | Sends the API key in the web address | Sends it in a header, and checks up to 200 releases at once |
-| Real-Debrid | Keeps trying releases Real-Debrid refuses | Skips names Real-Debrid is known to refuse, and does not send a refused torrent again until restarted |
-| Prowlarr and Jackett | Drops releases whose magnet is behind a download link | Follows the link to the magnet or torrent file |
+| Premiumize | Puts the API key and every hash in the web address, which Premiumize refuses when it gets too long | Sends the key in a header and the hashes in the request body |
+| Real-Debrid | Keeps trying releases Real-Debrid refuses | Skips names Real-Debrid is known to refuse, and does not send a torrent again that was refused as infringing until restarted |
+| Prowlarr and Jackett | Loses many releases that come with a download link instead of a magnet | Follows those links through redirects. For Prowlarr it also waits longer and tries a second link when the first fails |
 
 It also fixes these, for every debrid service it supports:
 
