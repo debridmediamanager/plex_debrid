@@ -89,7 +89,8 @@ Your settings carry over. With Docker, use the same `/config` folder and replace
 
 ## Community
 
-- For questions and bugs in this fork, join the [Debrid Media Manager Discord](https://discord.com/invite/7u4YjMThXP). Pull requests are welcome.
+- Found a bug in this fork or have an idea? Open an [issue](https://github.com/debridmediamanager/plex_debrid/issues). Remove API keys and tokens from any log or `settings.json` you paste. Pull requests are welcome.
+- For questions, join the [Debrid Media Manager Discord](https://discord.com/invite/7u4YjMThXP).
 - The original project's [discussions](https://github.com/itsToggle/plex_debrid/discussions) and [issues](https://github.com/itsToggle/plex_debrid/issues) are read-only, but still worth searching.
 - Also from us: [Debrid Media Manager](https://github.com/debridmediamanager/debrid-media-manager) and [zurg](https://github.com/debridmediamanager/zurg-public), which serves your debrid library for rclone to mount and can take the place of rclone_rd.
 
