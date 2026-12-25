@@ -10,6 +10,14 @@ short = "RD"
 api_key = ""
 # Define Variables
 session = requests.Session()
+# seconds to wait for real debrid before giving up on a request
+timeout = 30
+# no adds until then, after an add that got no usable answer
+parked_until = 0
+# hashes of adds that got no usable answer or whose files may not be selected
+unanswered = set()
+# what post returns when real debrid did not answer. A 204 has no body and returns None.
+no_answer = SimpleNamespace(error='no_answer')
 errors = [
     [202," action already done"],
     [400," bad Request (see error message)"],
@@ -44,7 +52,7 @@ def get(url):
         'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_11_5) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/50.0.2661.102 Safari/537.36','authorization': 'Bearer ' + api_key}
     response = None
     try:
-        response = session.get(url, headers=headers)
+        response = session.get(url, headers=headers, timeout=timeout)
         logerror(response)
         response = json.loads(response.content, object_hook=lambda d: SimpleNamespace(**d))
     except Exception as e:
@@ -58,9 +66,12 @@ def post(url, data):
         'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_11_5) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/50.0.2661.102 Safari/537.36','authorization': 'Bearer ' + api_key}
     response = None
     try:
-        response = session.post(url, headers=headers, data=data)
+        response = session.post(url, headers=headers, data=data, timeout=timeout)
         logerror(response)
         response = json.loads(response.content, object_hook=lambda d: SimpleNamespace(**d))
+    except requests.exceptions.RequestException as e:
+        ui_print("[realdebrid] error: (no answer): " + str(e), debug=ui_settings.debug)
+        response = no_answer
     except Exception as e:
         if hasattr(response,"status_code"):
             if response.status_code >= 300:
@@ -74,21 +85,68 @@ def post(url, data):
 def delete(url):
     headers = {'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_11_5) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/50.0.2661.102 Safari/537.36','authorization': 'Bearer ' + api_key}
     try:
-        requests.delete(url, headers=headers)
+        session.delete(url, headers=headers, timeout=timeout)
         # time.sleep(1)
     except Exception as e:
         ui_print("[realdebrid] error: (delete exception): " + str(e), debug=ui_settings.debug)
         None
     return None
 
+def park(reason):
+    # the add may have gone through, and the caller would go on to the next release
+    global parked_until
+    parked_until = time.time() + 300
+    ui_print('[realdebrid] error: ' + reason + ', no adds for 5 minutes')
+
+def hold(release, reason):
+    # the release may be in the account: look for it there before adding it again
+    if release.hash:
+        unanswered.add(release.hash.lower())
+    park(reason)
+
+def held(hash):
+    # the account's newest working torrent for the hash, False without one, None when the list
+    # cannot be read. The list is newest first and an empty one answers 204.
+    headers = {'authorization': 'Bearer ' + api_key}
+    try:
+        response = session.get('https://api.real-debrid.com/rest/1.0/torrents?limit=5000', headers=headers, timeout=timeout)
+        logerror(response)
+        if response.status_code == 204:
+            return False
+        if not response.status_code == 200:
+            return None
+        for torrent in json.loads(response.content, object_hook=lambda d: SimpleNamespace(**d)):
+            if torrent.hash.lower() == hash and not torrent.status in ['magnet_error', 'error', 'virus', 'dead']:
+                return torrent
+        return False
+    except Exception as e:
+        ui_print("[realdebrid] error: (json exception): " + str(e), debug=ui_settings.debug)
+        return None
+
 # Add a release's magnet, unless Real-Debrid is known to refuse it
 def add_magnet(release):
     if blocked.search(release.title) or release.hash.lower() in refused:
         ui_print('[realdebrid] skipping release: "' + release.title + '" because real debrid refuses its name or refused it earlier this run', ui_settings.debug)
         return None
+    if time.time() < parked_until:
+        return None
+    # real debrid makes a second torrent when a magnet is added again
+    if release.hash.lower() in unanswered:
+        torrent = held(release.hash.lower())
+        if torrent is None:
+            park('could not check whether an earlier add went through')
+            return None
+        if torrent:
+            torrent.reused = True
+            return torrent
     response = post('https://api.real-debrid.com/rest/1.0/torrents/addMagnet',{'magnet': str(release.download[0])})
     if getattr(response, 'error', '') == 'infringing_file' and release.hash:
         refused.add(release.hash.lower())
+    # a refusal carries an error, anything else may have been added
+    if response is no_answer or not (hasattr(response, 'id') or hasattr(response, 'error')):
+        hold(release, 'no usable answer to an add')
+        return None
+    unanswered.discard(release.hash.lower())
     return response
 
 # Object classes
@@ -141,6 +199,8 @@ def download(element, stream=True, query='', force=False):
     if not isinstance(element, releases.release):
         wanted = element.files()
     for release in cached[:]:
+        if time.time() < parked_until:
+            return False
         # if release matches query
         if regex.match(query, release.title,regex.I) or force:
             if stream:
@@ -155,11 +215,17 @@ def download(element, stream=True, query='', force=False):
                             try:
                                 response = add_magnet(release)
                                 torrent_id = str(response.id)
+                                reused = hasattr(response, 'reused')
                             except:
                                 ui_print('[realdebrid] error: could not add magnet for release: ' + release.title, ui_settings.debug)
                                 continue
                             response = post('https://api.real-debrid.com/rest/1.0/torrents/selectFiles/' + torrent_id,{'files': str(','.join(cached_ids))})
-                            response = get('https://api.real-debrid.com/rest/1.0/torrents/info/' + torrent_id)
+                            if not response is no_answer:
+                                response = get('https://api.real-debrid.com/rest/1.0/torrents/info/' + torrent_id)
+                            if not hasattr(response, 'links'):
+                                hold(release, 'no usable answer after an add')
+                                return False
+                            unanswered.discard(release.hash.lower())
                             actual_title = ""
                             if len(response.links) == len(cached_ids):
                                 actual_title = response.filename
@@ -179,6 +245,10 @@ def download(element, stream=True, query='', force=False):
                                             return True
                                 else:
                                     ui_print('[realdebrid] error: selecting this cached file combination returned a .rar archive - trying a different file combination.', ui_settings.debug)
+                                    if reused:
+                                        # it may not be this run's own, so it stays and nothing is added beside it
+                                        unanswered.add(release.hash.lower())
+                                        return False
                                     delete('https://api.real-debrid.com/rest/1.0/torrents/delete/' + torrent_id)
                                     continue
                             if len(release.download) > 0:
@@ -198,7 +268,10 @@ def download(element, stream=True, query='', force=False):
                 try:
                     response = add_magnet(release)
                     time.sleep(0.1)
-                    post('https://api.real-debrid.com/rest/1.0/torrents/selectFiles/' + str(response.id),{'files': 'all'})
+                    if post('https://api.real-debrid.com/rest/1.0/torrents/selectFiles/' + str(response.id),{'files': 'all'}) is no_answer:
+                        hold(release, 'no answer to a file selection')
+                        return False
+                    unanswered.discard(release.hash.lower())
                     ui_print('[realdebrid] adding uncached release: ' + release.title)
                     return True
                 except:

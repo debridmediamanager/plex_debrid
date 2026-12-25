@@ -24,7 +24,7 @@ class session:
     def __init__(self, record):
         self.record = record
         self.adds = 0
-    def post(self, url, headers=None, data=None):
+    def post(self, url, headers=None, data=None, **kwargs):
         if url.endswith('/addMagnet'):
             self.adds += 1
             return response(self.record[2], REFUSED_BODY if self.record[2] == 451 else ADDED_BODY)

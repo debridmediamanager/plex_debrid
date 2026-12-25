@@ -11,6 +11,12 @@ api_key = ""
 client_id = "5843"
 # Define Variables
 session = requests.Session()
+# seconds to wait for put.io before giving up on a request
+timeout = 30
+# no adds until then, after an add that got no usable answer
+parked_until = 0
+# hashes, or links without one, of adds that got no usable answer
+unanswered = set()
 
 def setup(cls, new=False):
     from debrid.services import setup
@@ -36,7 +42,7 @@ def get(url):
         'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_11_5) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/50.0.2661.102 Safari/537.36',
         'Content-Type': 'application/x-www-form-urlencoded', 'Authorization': 'Bearer ' + api_key}
     try:
-        response = session.get(url, headers=headers)
+        response = session.get(url, headers=headers, timeout=timeout)
         logerror(response)
         response = json.loads(response.content, object_hook=lambda d: SimpleNamespace(**d))
     except Exception as e:
@@ -50,7 +56,7 @@ def post(url, data):
         'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_11_5) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/50.0.2661.102 Safari/537.36',
         'Content-Type': 'application/x-www-form-urlencoded', 'Authorization': 'Bearer ' + api_key}
     try:
-        response = session.post(url, headers=headers, data=data)
+        response = session.post(url, headers=headers, data=data, timeout=timeout)
         logerror(response)
         response = json.loads(response.content, object_hook=lambda d: SimpleNamespace(**d))
     except Exception as e:
@@ -75,39 +81,66 @@ def oauth(code=""):
             time.sleep(1)
         return response.oauth_token
 
+def park(reason):
+    # the add may have gone through, and the caller would go on to the next release
+    global parked_until
+    parked_until = time.time() + 300
+    ui_print('[put.io] error: ' + reason + ', no adds for 5 minutes')
+
+def held(link):
+    # whether the account has a transfer for the magnet or torrent link, or None when the list cannot be read
+    hash = releases.info_hash(link).lower()
+    response = get('https://api.put.io/v2/transfers/list?per_page=1000')
+    while True:
+        if not hasattr(response, 'transfers'):
+            return None
+        for transfer in response.transfers:
+            # a new transfer has no hash yet, only the link it was made from
+            source = str(getattr(transfer, 'source', ''))
+            found = source == link or (hash and hash in [str(getattr(transfer, 'hash', '')).lower(), releases.info_hash(source).lower()])
+            if found and not getattr(transfer, 'status', '') == 'ERROR':
+                return True
+        if not getattr(response, 'cursor', None) or len(response.transfers) == 0:
+            return False
+        response = post('https://api.put.io/v2/transfers/list/continue?per_page=1000', {'cursor': response.cursor})
+
+def add(release):
+    # put.io makes a second transfer and folder when a magnet is added again, so after an add
+    # without an answer the account is searched before it is sent once more
+    link = str(release.download[0])
+    key = release.hash.lower() or link
+    if key in unanswered:
+        found = held(link)
+        if found is None:
+            park('could not check whether an earlier add went through')
+            return False
+        unanswered.discard(key)
+        if found:
+            return True
+    response = post('https://api.put.io/v2/transfers/add', {'url': link})  # a dict, so a link's & survives
+    if hasattr(response, 'transfer'):
+        return True
+    # a refusal carries an error, anything else may have been added
+    if not hasattr(response, 'error_type') and not hasattr(response, 'error_message'):
+        unanswered.add(key)
+        park('no usable answer to an add')
+    return False
+
 # (required) Download Function.
 def download(element, stream=True, query='', force=False):
     cached = element.Releases
     if query == '':
         query = element.deviation()
     for release in cached[:]:
+        if time.time() < parked_until:
+            return False
         # if release matches query
         if regex.match(r'(' + query + ')', release.title,
                         regex.I) or force:
-            if stream:
-                # Cached Download Method for put.io
-                url = 'https://api.put.io/v2/transfers/add'
-                response = post(url, 'url=' + release.download[0])
-                try:
-                    if hasattr(response, 'transfer'):
-                        ui_print('[put.io] adding release: ' + release.title)
-                        return True
-                    else:
-                        continue
-                except:
-                    continue
-            else:
-                # Uncached Download Method for put.io
-                try:
-                    url = 'https://api.put.io/v2/transfers/add'
-                    response = post(url, 'url=' + release.download[0])
-                    if hasattr(response, 'transfer'):
-                        ui_print('[put.io] adding release: ' + release.title)
-                        return True
-                    else:
-                        continue
-                except:
-                    continue
+            # put.io takes cached and uncached releases the same way
+            if add(release):
+                ui_print('[put.io] adding release: ' + release.title)
+                return True
     return False
     # (required) Check Function
 

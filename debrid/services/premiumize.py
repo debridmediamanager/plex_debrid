@@ -10,6 +10,10 @@ short = "PM"
 api_key = ""
 # Define Variables
 session = requests.Session()
+# seconds to wait for premiumize before giving up on a request
+timeout = 30
+# no adds until then, after an add that got no usable answer
+parked_until = 0
 
 def setup(cls, new=False):
     from debrid.services import setup
@@ -21,7 +25,9 @@ def logerror(response):
         ui_print("[premiumize] error: " + str(response.content), debug=ui_settings.debug)
     if 'error' in str(response.content):
         response2 = json.loads(response.content, object_hook=lambda d: SimpleNamespace(**d))
-        ui_print("[premiumize] error: " + response2.message)
+        # a release name can contain "error" too, in an answer without a message
+        if hasattr(response2, 'message'):
+            ui_print("[premiumize] error: " + str(response2.message))
     if response.status_code == 401:
         ui_print(
             "[premiumize] error: (401 unauthorized): premiumize api key does not seem to work. check your premiumize settings.")
@@ -32,7 +38,7 @@ def post(url, data):
         'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_11_5) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/50.0.2661.102 Safari/537.36',
         'accept': 'application/json', 'Authorization': 'Bearer ' + api_key}
     try:
-        response = session.post(url, headers=headers, data=data)
+        response = session.post(url, headers=headers, data=data, timeout=timeout)
         logerror(response)
         response = json.loads(response.content, object_hook=lambda d: SimpleNamespace(**d))
     except Exception as e:
@@ -40,12 +46,27 @@ def post(url, data):
         response = None
     return response
 
+def park(reason):
+    # the add may have gone through, and the caller would go on to the next release
+    global parked_until
+    parked_until = time.time() + 300
+    ui_print('[premiumize] error: ' + reason + ', no adds for 5 minutes')
+
+def add(release):
+    # adding a magnet again returns the transfer it already has, so a later retry is safe
+    response = post("https://www.premiumize.me/api/transfer/create", {'src': release.download[0]})
+    if not hasattr(response, 'status'):
+        park('no usable answer to an add')
+    return getattr(response, 'status', None) == 'success'
+
 # (required) Download Function.
 def download(element, stream=True, query='', force=False):
     cached = element.Releases
     if query == '':
         query = element.deviation()
     for release in cached[:]:
+        if time.time() < parked_until:
+            return False
         # if release matches query
         if regex.match(r'(' + query + ')', release.title,
                         regex.I) or force:
@@ -53,20 +74,17 @@ def download(element, stream=True, query='', force=False):
                 # Cached Download Method for premiumize
                 url = "https://www.premiumize.me/api/cache/check"
                 response = post(url, {'items[]': [release.download[0]]})
-                if not response.response[0]:
+                if response is None:
+                    park('no usable answer to a cache check')
+                    return False
+                if not getattr(response, 'response', None) or not response.response[0]:
                     continue
-                url = "https://www.premiumize.me/api/transfer/create"
-                data = {'src': release.download[0]}
-                response = post(url, data)
-                if response.status == 'success':
+                if add(release):
                     ui_print('[premiumize] adding cached release: ' + release.title)
                     return True
             else:
                 # Uncached Download Method for premiumize
-                url = "https://www.premiumize.me/api/transfer/create"
-                data = {'src': release.download[0]}
-                response = post(url, data)
-                if response.status == 'success':
+                if add(release):
                     ui_print('[premiumize] adding uncached release: ' + release.title)
                     return True
     return False
