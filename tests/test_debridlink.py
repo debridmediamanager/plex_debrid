@@ -11,11 +11,15 @@ tell a torrent another client just added from its own; the library is reread bef
 """
 import copy
 import json
+import socket
+import threading
+import time
 from pathlib import Path
 from types import SimpleNamespace
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
+import requests
 import ui  # first: importing debrid directly is circular
 import releases
 from debrid.services import debridlink
@@ -324,3 +328,59 @@ def test_created_times_that_are_not_numbers_fall_back_to_a_full_read(api):
     item = element(release(UNCACHED), release(SINTEL))
     debridlink.check(item)
     assert fake.removed == [] and item.Releases[1].cached == ['DL']
+
+
+class Stalled(requests.Session):
+    # a real session whose requests all go to a server that accepts and never answers
+    def __init__(self, port):
+        super().__init__()
+        self.trust_env = False
+        self.port = port
+        self.sent = []
+
+    def request(self, method, url, **kwargs):
+        self.sent.append(method.upper())
+        return super().request(method, 'http://127.0.0.1:' + str(self.port) + urlsplit(url).path, **kwargs)
+
+
+@pytest.fixture
+def stalled(monkeypatch):
+    server = socket.create_server(('127.0.0.1', 0))  # the backlog accepts, nothing answers
+    session = Stalled(server.getsockname()[1])
+    monkeypatch.setattr(debridlink, 'session', session)
+    monkeypatch.setattr(debridlink, 'timeout', 0.2, raising=False)
+    monkeypatch.setattr(debridlink, 'parked_until', 0)
+    monkeypatch.setattr(debridlink, 'probed', {})
+    yield session
+    server.close()
+
+
+def finish(call):
+    # runs call in a thread, so a request that never gives up fails the test, not hangs it
+    results = []
+    thread = threading.Thread(target=lambda: results.append(call()), daemon=True)
+    thread.start()
+    thread.join(5)
+    assert results, 'still waiting for a connection that never answers'
+    return results[0]
+
+
+@pytest.mark.parametrize('call', [
+    lambda: debridlink.get('https://debrid-link.fr/api/v2/seedbox/list'),
+    lambda: debridlink.post('https://debrid-link.fr/api/v2/seedbox/add', {'url': SINTEL}),
+], ids=['get', 'post'])
+def test_a_request_gives_up_on_a_stalled_connection(stalled, call):
+    assert finish(call) is None
+
+
+def test_a_stalled_probe_delete_gives_up_and_is_not_taken_as_removed(stalled):
+    assert not finish(lambda: debridlink.remove(HIT['id']))
+    assert stalled.sent == ['DELETE', 'GET']
+
+
+def test_a_stalled_add_is_not_followed_by_the_next_release(stalled):
+    # the add may have gone through, so another release must not be added as well
+    item = element(release(SINTEL), release(UNCACHED))
+    assert finish(lambda: debridlink.download(item, stream=True, query='Sintel')) is False
+    assert stalled.sent == ['POST']
+    assert debridlink.parked_until > time.time()

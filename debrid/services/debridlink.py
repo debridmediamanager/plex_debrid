@@ -10,6 +10,8 @@ api_key = ""
 client_id = "0KLCzpbPTCsWZtQ9Ad0aZA"
 # Define Variables
 session = requests.Session()
+# seconds to wait for debrid-link before giving up on a request
+timeout = 30
 
 def setup(cls, new=False):
     from debrid.services import setup
@@ -38,7 +40,7 @@ def get(url):
         'Content-Type': 'application/x-www-form-urlencoded',
         'Authorization': 'Bearer ' + api_key}
     try:
-        response = session.get(url, headers=headers)
+        response = session.get(url, headers=headers, timeout=timeout)
         logerror(response)
         response = json.loads(response.content, object_hook=lambda d: SimpleNamespace(**d))
     except Exception as e:
@@ -53,7 +55,7 @@ def post(url, data):
         'Content-Type': 'application/x-www-form-urlencoded',
         'Authorization': 'Bearer ' + api_key}
     try:
-        response = session.post(url, headers=headers, data=data)
+        response = session.post(url, headers=headers, data=data, timeout=timeout)
         logerror(response)
         response = json.loads(response.content, object_hook=lambda d: SimpleNamespace(**d))
     except Exception as e:
@@ -146,7 +148,7 @@ def remove(torrent_id):
     # the delete answers success for any id, so only a fresh listing shows it is gone
     headers = {'Authorization': 'Bearer ' + api_key}
     try:
-        session.delete('https://debrid-link.fr/api/v2/seedbox/' + torrent_id + '/remove', headers=headers)
+        session.delete('https://debrid-link.fr/api/v2/seedbox/' + torrent_id + '/remove', headers=headers, timeout=timeout)
     except Exception as e:
         ui_print("debridlink error: could not remove probe " + torrent_id + ": " + str(e), debug=ui_settings.debug)
     response = get('https://debrid-link.fr/api/v2/seedbox/list?ids=' + torrent_id)
