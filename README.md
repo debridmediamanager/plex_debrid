@@ -1,13 +1,7 @@
-## Other peoples way better projects worth checking out:
-
-
-### Debrid Media Manager: 
-
-https://github.com/debridmediamanager 
-
-(also includes zurg, a way better alternative to rclone_rd)
-
 # plex_debrid
+
+**This is a maintained fork of [itsToggle/plex_debrid](https://github.com/itsToggle/plex_debrid)**, which is archived and no longer updated. Several services have changed their APIs since, so the original can no longer read Plex watchlists or check most debrid caches. This fork keeps it working. See [what is different](#differences-from-the-original) and [how to switch](#switching-from-the-original).
+
 Plex/Emby/Jellyfin/Infuse torrent streaming through Debrid Services, using Plex Discover Watchlists, Trakt lists and Overseerr.
 
 Using content services like plex discover, trakt and overseerr, your personal media server users can add movies/shows to their watchlist and they become available to stream in seconds.
@@ -63,16 +57,44 @@ This is a work in progress, and im not a professional programmer. shits not read
    - <img src="https://jellyfin.org/images/favicon.ico" height="16"> **[Jellyfin](https://jellyfin.org/)**
  
  
+## Differences from the original
+
+The settings, menus and features are the same as in the original 2.95. What changed is how it talks to other services.
+
+| Service | Original | This fork |
+|---|---|---|
+| Plex watchlists | Uses an address Plex has retired | Uses the current one, reads every page of a watchlist, and keeps the last good list when Plex or one account cannot be read |
+| AllDebrid | Uses a cache check AllDebrid has removed | Checks by adding the magnet and removes it again if it is not cached. Magnets you already had are never removed |
+| Debrid-Link | Uses a cache check Debrid-Link has disabled | Checks with the info hash alone, which Debrid-Link only accepts for cached torrents, so a miss does not use up a daily add |
+| Premiumize | Sends the API key in the web address | Sends it in a header, and checks up to 200 releases at once |
+| Real-Debrid | Keeps trying releases Real-Debrid refuses | Skips names Real-Debrid is known to refuse, and does not send a refused torrent again until restarted |
+| Prowlarr and Jackett | Drops releases whose magnet is behind a download link | Follows the link to the magnet or torrent file |
+
+It also fixes these, for every debrid service it supports:
+
+- A request that gets no answer is given up after 30 seconds. It used to wait forever.
+- When Real-Debrid, Premiumize, Debrid-Link or put.io do not answer an add, adding stops for a few minutes, because the torrent may have gone through. For Real-Debrid and put.io, which would make a second copy, the account is checked before the same torrent is sent again.
+- Magnets are recognised when the hash is the last part of the link or written in base32.
+
+Each of these fixes comes with a test, most of them built on recorded answers from the services.
+
+**Known limits**
+
+- Real-Debrid turned off its cache check in November 2024 and nothing replaces it. plex_debrid cannot tell which releases are cached there, so a version that requires cached releases finds nothing on Real-Debrid.
+- RARBG has shut down, so that scraper finds nothing.
+
+### Switching from the original
+
+Your settings carry over. With Docker, use the same `/config` folder and replace `itstoggle/plex_debrid` with `ghcr.io/debridmediamanager/plex_debrid`. Without Docker, copy your `settings.json` into the folder of this version.
+
 ## Community
 
-- Feel free to ask any questions on github [discussions](https://github.com/itsToggle/plex_debrid/discussions) 
-- or create a new [issue](https://github.com/itsToggle/plex_debrid/issues) if you find a bug or have an idea for an improvement.
+- For questions and bugs in this fork, join the [Debrid Media Manager Discord](https://discord.com/invite/7u4YjMThXP). Pull requests are welcome.
+- The original project's [discussions](https://github.com/itsToggle/plex_debrid/discussions) and [issues](https://github.com/itsToggle/plex_debrid/issues) are read-only, but still worth searching.
+- Also from us: [Debrid Media Manager](https://github.com/debridmediamanager/debrid-media-manager) and [zurg](https://github.com/debridmediamanager/zurg-public), which serves your debrid library for rclone to mount and can take the place of rclone_rd.
 
-If github is not your cup of tea; 
-- join the plex_debrid [discord server](https://discord.gg/jMpyFryfaj) 
-- or find me on [reddit](https://www.reddit.com/user/itsToggle)
+plex_debrid was written by [itsToggle](https://github.com/itsToggle). Thanks also to [gchamon](https://github.com/gchamon) and [brentwashere](https://github.com/brentwashere) for their fixes to this fork.
 
- 
 ## Setup:
 
 ### :pushpin: Step by Step and VPS Guides:
@@ -232,13 +254,6 @@ If github is not your cup of tea;
 
 *The plex_debrid script can be run as a docker container (dockerized version) or by simply executing it with python 3 (standard version).*
 
-Premiumize cache checks use the documented form-encoded POST endpoint (up to 200
-hashes per check), and API authentication uses the `Authorization: Bearer` header
-rather than putting the key in request URLs. See the [Premiumize API documentation](https://www.premiumize.me/api).
-Run the offline transport regressions with `python3 -m unittest discover -s tests -p 'test_*.py'`
-after installing `requirements.txt`; the existing Real-Debrid check is
-`python3 tests/check_rd_name_filter.py`. Neither check contacts a provider.
-
 ><details>
 >  <summary><b><u>Standard Version:</u></b></summary>
 >  
@@ -246,11 +261,11 @@ after installing `requirements.txt`; the existing Real-Debrid check is
 >  1. Open a terminal inside the downloaded plex_debrid-main folder. Run `pip install -r requirements.txt` - if you dont have pip yet, install it from https://pypi.org/project/pip/
 >  2. Start the script by running `python ./main.py`
 >  3. The script will guide you through the initial setup and the next steps. When setting up plex_debrid, you will be prompted to choose the 5 main services that this script connects:
->  4. Pick and setup at least one [**content service**](https://github.com/itsToggle/plex_debrid#tv-content-services) which plex_debrid should monitor for new content
->  5. Pick and setup a [**library collection service**](https://github.com/itsToggle/plex_debrid#open_file_folder-library-collection-service), which plex_debrid will use to determine your current media collection. If you intend to run a plex server, choose "Plex Libraries".
->  6. Pick and setup a [**library update service**](https://github.com/itsToggle/plex_debrid#-library-update-services), which plex_debrid will update/refresh after a successful download. If you intent to run a plex server, choose "Plex Libraries".
->  7. Pick and setup a [**library ignore service**](https://github.com/itsToggle/plex_debrid#eyes-library-ignore-services), which plex_debrid will use to ignore content. If you intent to run a plex server, choose "Plex Discover Watch Status".
->  8. Pick and setup at least one [**debrid service**](https://github.com/itsToggle/plex_debrid#arrow_down_small-debrid-services), which plex_debrid will use to download content.
+>  4. Pick and setup at least one [**content service**](#tv-content-services) which plex_debrid should monitor for new content
+>  5. Pick and setup a [**library collection service**](#open_file_folder-library-collection-service), which plex_debrid will use to determine your current media collection. If you intend to run a plex server, choose "Plex Libraries".
+>  6. Pick and setup a [**library update service**](#-library-update-services), which plex_debrid will update/refresh after a successful download. If you intent to run a plex server, choose "Plex Libraries".
+>  7. Pick and setup a [**library ignore service**](#eyes-library-ignore-services), which plex_debrid will use to ignore content. If you intent to run a plex server, choose "Plex Discover Watch Status".
+>  8. Pick and setup at least one [**debrid service**](#arrow_down_small-debrid-services), which plex_debrid will use to download content.
 >  9. You're done!
 >  10. Choose option '1' to run the download automation. Choose option '2' to explore or edit the Settings or open the "settings.json" file the script creates after the first run. 
 >  11. If you dont want the main menu to show when starting the script (for an auto-run setup), navigate to "/Settings/UI Settings/show menu on startup" and set the value to "false".
@@ -261,14 +276,14 @@ after installing `requirements.txt`; the existing Real-Debrid check is
 ><details>
 >  <summary><b><u>Dockerized Version:</u></b></summary>
 >   
->  1. Run `docker pull itstoggle/plex_debrid`or visit https://hub.docker.com/repository/docker/itstoggle/plex_debrid.
->  2. Run `docker run -v /path/to/config:/config --net host -ti itstoggle/plex_debrid` . Where `/path/to/config` is the directory path where you want to save your plex_debrid config data.
+>  1. Run `docker pull ghcr.io/debridmediamanager/plex_debrid`. The same image is on [Docker Hub](https://hub.docker.com/r/debridmediamanager/plex_debrid) as `debridmediamanager/plex_debrid`. It runs on amd64, arm64 and arm/v7.
+>  2. Run `docker run -v /path/to/config:/config --net host -ti ghcr.io/debridmediamanager/plex_debrid` . Where `/path/to/config` is the directory path where you want to save your plex_debrid config data.
 >  3. The script will guide you through the initial setup and the next steps. When setting up plex_debrid, you will be prompted to choose the 5 main services that this script connects:
->  4. Pick and setup at least one [**content service**](https://github.com/itsToggle/plex_debrid#tv-content-services) which plex_debrid should monitor for new content
->  5. Pick and setup a [**library collection service**](https://github.com/itsToggle/plex_debrid#open_file_folder-library-collection-service), which plex_debrid will use to determine your current media collection. If you intend to run a plex server, choose "Plex Libraries".
->  6. Pick and setup a [**library update service**](https://github.com/itsToggle/plex_debrid#-library-update-services), which plex_debrid will update/refresh after a successful download. If you intent to run a plex server, choose "Plex Libraries".
->  7. Pick and setup a [**library ignore service**](https://github.com/itsToggle/plex_debrid#eyes-library-ignore-services), which plex_debrid will use to ignore content. If you intent to run a plex server, choose "Plex Discover Watch Status".
->  8. Pick and setup at least one [**debrid service**](https://github.com/itsToggle/plex_debrid#arrow_down_small-debrid-services), which plex_debrid will use to download content.
+>  4. Pick and setup at least one [**content service**](#tv-content-services) which plex_debrid should monitor for new content
+>  5. Pick and setup a [**library collection service**](#open_file_folder-library-collection-service), which plex_debrid will use to determine your current media collection. If you intend to run a plex server, choose "Plex Libraries".
+>  6. Pick and setup a [**library update service**](#-library-update-services), which plex_debrid will update/refresh after a successful download. If you intent to run a plex server, choose "Plex Libraries".
+>  7. Pick and setup a [**library ignore service**](#eyes-library-ignore-services), which plex_debrid will use to ignore content. If you intent to run a plex server, choose "Plex Discover Watch Status".
+>  8. Pick and setup at least one [**debrid service**](#arrow_down_small-debrid-services), which plex_debrid will use to download content.
 >  9. You're done!
 >  10. Choose option '1' to run the download automation. Choose option '2' to explore or edit the Settings or open the "settings.json" file the script creates after the first run.
 >  11. If you dont want the main menu to show when starting the script (for an auto-run setup), navigate to "/Settings/UI Settings/show menu on startup" and set the value to "false".
@@ -570,6 +585,5 @@ python3 -m venv .venv
 .venv/bin/python tests/check_rd_name_filter.py
 ```
 
-The AllDebrid tests use sanitized recorded failures and documented response shapes
-in `tests/fixtures/alldebrid.json`; they make no provider calls. The existing
-Real-Debrid corpus self-check is run separately by the last command.
+The tests make no provider calls. The same checks run on GitHub for every pull request,
+and a new image is published only when they pass.
